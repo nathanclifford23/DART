@@ -21,6 +21,13 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   body::before { display: none !important; }
+  /* belt and braces: even if iOS draws the app under the status bar, the banner
+     text starts below it rather than behind the clock */
+  .draft-banner {
+    padding-top: calc(7px + env(safe-area-inset-top, 0px)) !important;
+    position: relative;
+    z-index: 40;
+  }
   html, body { margin: 0; }
   body { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
   img { max-width: 100%; }
@@ -46,6 +53,9 @@
     --alert: #A6102E;
     --alert-ink: #FFFFFF;
     --alert-soft: #FADDE3;
+    --good: #0E6B4A;
+    --good-ink: #FFFFFF;
+    --good-soft: #DCEDE4;
     --brand-deep: #1E0B30;
     --brand-orange: #F26A1B;
     --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -68,6 +78,9 @@
       --alert: #F4738E;
       --alert-ink: #220610;
       --alert-soft: #3C101E;
+      --good: #42C08C;
+      --good-ink: #07160F;
+      --good-soft: #163024;
       color-scheme: dark;
     }
   }
@@ -86,6 +99,9 @@
     --alert: #F4738E;
     --alert-ink: #220610;
     --alert-soft: #3C101E;
+    --good: #42C08C;
+    --good-ink: #07160F;
+    --good-soft: #163024;
     color-scheme: dark;
   }
 
@@ -265,17 +281,32 @@
   .dispo.mid { border-color: var(--warn); }
   .dispo-head { padding: 16px; background: var(--accent); color: var(--accent-ink); }
   .dispo.high .dispo-head { background: var(--alert); color: var(--alert-ink); }
-  .dispo.mid .dispo-head { background: var(--warn); color: var(--alert-ink); }
+  .dispo.mid .dispo-head, .dispo.ok .dispo-head { background: var(--warn); color: var(--alert-ink); }
+  .dispo.ok { border-color: var(--warn); }
+  .dispo.good { border-color: var(--good); }
+  .dispo.good .dispo-head { background: var(--good); color: var(--good-ink); }
   .dispo-head .tag { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: .85; }
   .dispo-head h3 { font-size: 1.35rem; font-weight: 600; margin-top: 4px; letter-spacing: -0.01em; }
+  .dispo-reason { font-size: 0.92rem; margin-top: 6px; opacity: 0.9; }
   .dispo-body { padding: 14px 16px; font-size: 0.95rem; }
+  .drivers { border-top: 1px solid var(--line); padding: 12px 16px 14px; }
+  .drivers-head { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .driver { padding: 9px 0; border-top: 1px solid var(--line); }
+  .driver:first-of-type { border-top: 0; padding-top: 0; }
+  .driver-f { font-size: 0.95rem; font-weight: 600; }
+  .driver-d { font-size: 0.88rem; color: var(--muted); margin-top: 1px; }
+  .driver-a { font-size: 0.9rem; font-weight: 600; color: var(--accent); margin-top: 3px; }
+
   .route-card {
     background: var(--surface); border: 1px solid var(--line);
     border-left: 6px solid var(--accent); border-radius: var(--r);
     padding: 14px 16px; margin-bottom: 10px;
   }
+  .route-card { border-left-color: var(--warn); }
   .route-card.ed { border-left-color: var(--alert); }
-  .route-card.ucr { border-left-color: var(--accent); }
+  .route-card.ucr { border-left-color: var(--warn); }
+  .route-card.good { border-left-color: var(--good); }
+  .route-card.good .route-key { background: var(--good); border-color: var(--good); color: var(--good-ink); }
   .route-card.conditional { border-style: dashed; border-left-style: solid; background: transparent; }
   .route-cond { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
   .route-key {
@@ -284,12 +315,20 @@
     background: var(--surface-2); border: 1px solid var(--line);
   }
   .route-card.ed .route-key { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
-  .route-card.ucr .route-key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .route-card.ucr .route-key { background: var(--warn); border-color: var(--warn); color: var(--alert-ink); }
   .route-act { font-size: 1.12rem; font-weight: 600; margin: 9px 0 5px; letter-spacing: -0.01em; }
   .route-det { font-size: 0.92rem; color: var(--muted); }
   .leave-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; }
   .legal-box { background: var(--alert-soft); border: 1px solid var(--alert); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; font-size: 0.92rem; }
   .alt-intro { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+  .advice-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; }
+  .advice-text {
+    font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word; user-select: text;
+    max-height: 260px; overflow-y: auto;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px; margin-bottom: 12px;
+  }
   .closing-box { border: 2px solid var(--warn); background: var(--warn-soft); border-radius: var(--r); padding: 16px; margin-top: 16px; }
   .closing-title { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
   .closing-text { font-size: 0.93rem; }
@@ -525,6 +564,9 @@
   </div>
   <div class="note" id="painAuto" hidden></div>
   <div class="q"><div id="qpinch"></div></div>
+
+  <div class="sub">Other needs</div>
+  <div class="q"><div id="qother"></div></div>
   <div class="field">
     <label for="notes">Scene notes</label>
     <textarea id="notes" rows="4" placeholder="Baseline from family or carer, medication changes, recent falls, catheter, usual mobility…"></textarea>
@@ -681,6 +723,11 @@
     { k: "E", id: "environment", name: "Environment", hint: "Unfamiliar place, poor light, no glasses or hearing aids, disturbed sleep." }
   ];
 
+  var OTHER = [
+    { id: "falls", name: "Falls", hint: "A fall today, recurrent falls, or a patient now frightened of falling. A fall with injury is a conveyance question, not a referral." },
+    { id: "social", name: "Social or family concern", hint: "A carer or family unable to cope, challenging behaviour, a patient declining at home, or support that has broken down. Immediate risk is a safeguarding referral, not this." }
+  ];
+
   var CONTEXT = [
     { id: "hours", title: "Time of day", hint: "Decides whether the GP route is the surgery or the out-of-hours service.",
       opts: [
@@ -714,7 +761,74 @@
       ] }
   ];
 
-  var state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, ctx: {} };
+  var ADVICE = [
+    "ADVICE AFTER AN AMBULANCE VISIT — SUDDEN CONFUSION AND DEMENTIA",
+    "",
+    "Sudden confusion, or confusion that is worse than usual, is called delirium. It is common, it usually has a cause that can be treated, and it often gets better once the cause is found. It is not the same as the dementia getting worse.",
+    "",
+    "RING 999 IF:",
+    "- They cannot be woken properly, or are much more drowsy than usual",
+    "- New weakness, a drooping face, or trouble speaking",
+    "- Chest pain, or trouble breathing",
+    "- A fit or seizure",
+    "- A fall where they have hurt themselves, or hit their head",
+    "- They become very distressed or unsafe and you cannot keep them or yourself safe",
+    "",
+    "RING 111, OR THE GP THE SAME DAY, IF:",
+    "- They become more confused than they were when we left",
+    "- They develop a temperature, shivering, or seem hot or cold to touch",
+    "- They stop drinking, or are passing much less urine, or it burns or smells strong",
+    "- They stop eating, or their bowels have not opened for three days or more",
+    "- They seem to be in pain, or are groaning, grimacing or guarding part of their body",
+    "- They are sleeping far more than usual, or are awake and agitated all night",
+    "",
+    "WHAT HELPS IN THE MEANTIME:",
+    "- Make sure they have their glasses and hearing aids in, and that the room is well lit",
+    "- Offer drinks regularly, little and often",
+    "- Keep the day as normal as possible, and keep the same faces around them if you can",
+    "- Remind them gently where they are and what is happening. Do not argue or correct them sharply",
+    "- Avoid moving them to unfamiliar rooms or places unless you have to",
+    "- Let them move about safely rather than keeping them in bed or a chair all day",
+    "",
+    "WRITE DOWN WHAT CHANGES AND WHEN. It helps whoever sees them next.",
+    "",
+    "More information: nhs.uk/conditions/confusion"
+  ].join("\n");
+
+  var CONTACTS = [
+    "SUPPORT FOR PEOPLE WITH DEMENTIA AND THEIR CARERS",
+    "",
+    "Alzheimer's Society — Dementia Support Line",
+    "0333 150 3456",
+    "Mon to Wed 9am-8pm, Thu and Fri 9am-5pm, Sat and Sun 10am-4pm",
+    "alzheimers.org.uk/helpline",
+    "",
+    "Dementia UK — Admiral Nurse Dementia Helpline",
+    "0800 888 6678 (free)",
+    "Mon to Fri 9am-9pm, Sat and Sun 9am-5pm",
+    "Specialist dementia nurses. Good for complex situations and for carers at breaking point.",
+    "dementiauk.org",
+    "",
+    "Age UK — Advice Line",
+    "0800 678 1602 (free)",
+    "Every day 8am-7pm",
+    "Benefits, care funding, housing and local services.",
+    "ageuk.org.uk",
+    "",
+    "Carers UK — Helpline",
+    "0808 808 7777",
+    "Mon to Fri 9am-6pm",
+    "Carers' rights, carer's assessments, benefits and respite.",
+    "carersuk.org",
+    "",
+    "Adult social care — your local council",
+    "Search 'adult social care' plus your council's name, or go to gov.uk/apply-needs-assessment-social-services",
+    "You contact them yourselves — the ambulance service cannot do this for you. Ask for a care needs assessment for the person with dementia, and a carer's assessment for whoever looks after them. Both are free and both are a legal right.",
+    "",
+    "In a crisis out of hours, the council's emergency duty team can be reached through the main council number."
+  ].join("\n");
+
+  var state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
 
   function el(id) { return document.getElementById(id); }
   function tick() {
@@ -850,55 +964,64 @@
       if (!supported) {
         out.cls = "high";
         out.tag = "Disposition";
-        out.title = "Convey — possible delirium with no support at home";
-        out.body = "A 4AT of " + t4 + " suggests delirium, which needs same-day medical assessment and a cause. With nobody able to stay or check, there is no safe community option.";
-        out.routes.push({ p: "Convey", pill: "ed", a: "Convey for assessment", t: "The underlying cause has to be found today, and it cannot be found safely at this address." });
-      } else if (ucr === "yes") {
-        out.cls = "ok";
-        out.tag = "Disposition";
-        out.title = "Urgent Community Response — two-hour referral";
-        out.body = "A 4AT of " + t4 + " suggests delirium. With " + supportWord(support) + " in place and the patient safe to stay, UCR is the pathway designed for exactly this: a two-hour face-to-face response that can assess, treat and arrange same-day medical review without an admission.";
-        out.routes.push({ p: "UCR", pill: "ucr", a: "Refer to Urgent Community Response", t: "Through your local single point of access. Give the 4AT score, the acute change history and the PINCH ME flags — these are what they triage on." });
-        out.routes.push({ p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", so the delirium and its suspected cause are on the record." });
-        out.routes.push({ p: "Convey", pill: "ed", cond: "If UCR will not accept the referral", a: "Convey for assessment", t: "Delirium needs a cause found today. Without an accepted community referral, that happens in hospital." });
+        out.title = "Convey — new or worsening delirium with no support at home";
+        out.body = "A 4AT of " + t4 + " suggests new or worsening delirium. The cause needs finding, and with nobody able to stay or check there is no safe way to do that here.";
+        out.routes.push({ src: "cognition", p: "Convey", pill: "ed", a: "Convey for assessment", t: "Delirium is a change from baseline with a cause behind it. Hand over the 4AT score and the acute change history." });
       } else {
         out.cls = "mid";
         out.tag = "Disposition";
-        out.title = "Same-day medical review needed — confirm it, or convey";
-        out.body = "A 4AT of " + t4 + " suggests delirium and UCR is " + (ucr === "no" ? "not available here" : "unconfirmed") + ". The patient needs a clinician who can find the cause today. Only leave them at scene if a named service has accepted the referral within a few hours.";
-        out.routes.push({ p: urgentName, a: "Request an urgent same-day assessment", t: "Through " + urgentText + ". Record the service, the name of whoever accepted it and the time." });
-        out.routes.push({ p: "Convey", pill: "ed", cond: "If no same-day review can be confirmed", a: "Convey for assessment", t: "Unassessed delirium left at home is the risk you are carrying." });
+        out.title = "GP notification — new or worsening delirium";
+        out.body = "A 4AT of " + t4 + " suggests new or worsening delirium. With " + supportWord(support) + " in place and the patient safe to stay, this can be managed in the community — but not on your own. Discuss it with a clinician before you leave, then notify the GP. Any reversible causes you found have their own routes below.";
+        out.routes.push({ src: "cognition", short: eol ? "Own GP or palliative team discussion" : "111*5 discussion with a clinician", p: urgentName, a: "Discuss with a clinician before you leave", t: "A 4AT of " + t4 + " is a suspected delirium, and delirium is usually a sign of acute illness. Talk it through with " + urgentText + " before making a non-conveyance decision. Record the name, the time and the advice given." });
+        out.routes.push({ src: "cognition", p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", stating plainly that this is new or worsening delirium, what changed, over what period, and who gave that history." });
+        out.routes.push({ src: "cognition", p: "Convey", pill: "ed", cond: "If they deteriorate, or nobody can check on them", a: "Convey for assessment", t: "Delirium that worsens, or that nobody is there to notice worsening, is a conveyance." });
       }
     } else if (t4 >= 1) {
       out.cls = "ok";
       out.tag = "Disposition";
       out.title = "GP notification — cognitive impairment without delirium";
       out.body = "A 4AT of " + t4 + " suggests cognitive impairment but no acute change. This does not need an emergency department, a two-hour response or the 111 professional line. It needs the GP who knows this patient to review cognition and consider a memory assessment referral.";
-      out.routes.push({ p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", asking for a cognitive review and consideration of a memory assessment service referral." });
+      out.routes.push({ src: "cognition", p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", asking for a cognitive review and consideration of a memory assessment service referral." });
     } else {
-      out.cls = "ok";
+      out.cls = "good";
       out.tag = "Disposition";
-      out.title = "No cognitive referral indicated on these scores";
+      out.title = "No referral indicated";
       out.body = "A 4AT of 0 makes delirium and severe cognitive impairment unlikely. Route any referral on the physical findings below rather than on cognition. If item 4 came from an unreliable informant, treat that score with caution.";
+      out.noCognitive = true;
     }
 
     /* --- overlays --- */
     if (tp >= 4 && tp < 7) {
-      out.routes.push({ p: urgentName, a: "Give analgesia now, then rescore", t: "PAINAD " + tp + "/10. If a prescription is needed, route it through " + urgentText + "." });
+      out.routes.push({ src: "painad", p: urgentName, a: "Give analgesia now, then rescore", t: "PAINAD " + tp + "/10. If a prescription is needed, route it through " + urgentText + "." });
     }
     flags.forEach(function (c) {
-      if (c.id === "pain") out.routes.push({ p: urgentName, a: "Arrange ongoing analgesia", t: "Treat at scene and route a prescription through " + urgentText + ". Review pressure areas and check for a hidden fracture." });
+      if (c.id === "pain") out.routes.push({ src: c.id, p: urgentName, a: "Arrange ongoing analgesia", t: "Treat at scene and route a prescription through " + urgentText + ". Review pressure areas and check for a hidden fracture." });
       if (c.id === "infection") out.routes.push(ucr === "yes"
-        ? { p: "UCR", pill: "ucr", a: "Refer for same-day assessment", t: "Antibiotics need a prescriber today, and UCR can assess and in many areas prescribe. Reassess NEWS2 before you leave." }
-        : { p: urgentName, a: "Request a same-day review", t: "Antibiotics need a prescriber today. Route through " + urgentText + ". Reassess NEWS2 before you leave." });
-      if (c.id === "nutrition") out.routes.push({ p: "UCR / Social", a: "Refer for a carer and nutrition review", t: "Flag poor intake to social care through your local single point of access." });
-      if (c.id === "constipation") out.routes.push({ p: "District nurse", a: "Refer to the district nursing team", t: "For bowel management. Suspected impaction, obstruction or overflow is a conveyance, not a referral." });
+        ? { src: c.id, p: "UCR", pill: "ucr", a: "Refer for same-day assessment", t: "UCR can assess, take bloods and dip urine, and arrange antibiotics. Antibiotics can also come through 111 *5. Reassess NEWS2 before you leave." }
+        : { src: c.id, p: urgentName, a: "Request a same-day review", t: "Antibiotics need a prescriber today and can come through " + urgentText + ". Where UCR is reachable it can also assess, take bloods and dip urine. Reassess NEWS2 before you leave." });
+      if (c.id === "nutrition") out.routes.push({ src: c.id, p: "UCR / Social", a: "Refer for a carer and nutrition review", t: "Flag poor intake to social care through your local single point of access." });
+      if (c.id === "constipation") out.routes.push({ src: c.id, p: "District nurse", a: "Refer to the district nursing team", t: "For bowel management. Suspected impaction, obstruction or overflow is a conveyance, not a referral." });
       if (c.id === "hydration") out.routes.push(ucr === "yes"
-        ? { p: "UCR", pill: "ucr", a: "Refer for a hydration review", t: "UCR can arrange bloods or subcutaneous fluids in many areas. Clinical dehydration with compromise is a conveyance." }
-        : { p: urgentName, a: "Request a hydration review", t: "Route through " + urgentText + ". Clinical dehydration with compromise is a conveyance." });
-      if (c.id === "medication") out.routes.push({ p: routineName, a: "Request a medication review", t: "New drugs, anticholinergics and missed doses are frequent culprits. Suspected alcohol or benzodiazepine withdrawal is time-critical, not a referral." });
-      if (c.id === "environment") out.routes.push({ p: "UCR / Social", a: "Refer for carer or equipment support", t: "Restore glasses, hearing aids, lighting and routine before you leave." });
+        ? { src: c.id, p: "UCR", pill: "ucr", a: "Refer for a hydration review", t: "UCR can arrange bloods or subcutaneous fluids in many areas. Clinical dehydration with compromise is a conveyance." }
+        : { src: c.id, p: urgentName, a: "Request a hydration review", t: "Route through " + urgentText + ". Clinical dehydration with compromise is a conveyance." });
+      if (c.id === "medication") out.routes.push({ src: c.id, p: routineName, a: "Request a medication review", t: "New drugs, anticholinergics and missed doses are frequent culprits. Suspected alcohol or benzodiazepine withdrawal is time-critical, not a referral." });
+      if (c.id === "environment") {
+        out.routes.push({ src: c.id, purpose: "OT, physiotherapy and carer support", p: "UCR / Social", a: "Refer for OT, physiotherapy and carer support", t: "Restore glasses, hearing aids, lighting and routine before you leave. UCR can bring in occupational therapy and physiotherapy for equipment, falls risk and mobility." });
+        out.routes.push({ src: c.id, short: "Welfare referral with consent", p: "Welfare", a: "Consider a welfare referral", t: "With the patient's consent, through your local single point of access or social care. Without consent, consider whether a safeguarding referral is the right route instead." });
+      }
     });
+
+    if (state.other.social) {
+      out.routes.push({ src: "social", purpose: "social or family concern", p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", setting out what has changed at home, who is struggling and why. Carer breakdown is usually visible to a crew long before it reaches the GP." });
+      out.routes.push({ src: "social", short: urgentName + " if support is unsafe tonight", p: urgentName, a: "Discuss with a clinician if tonight is unsafe", t: "Where the support has gone and the patient cannot be left as things stand, talk it through with " + urgentText + " rather than leaving it to a referral that lands tomorrow." });
+      out.routes.push({ src: "social", short: "give support contacts including local social services", p: "Support", a: "Leave the support contacts", t: "Copy them from the contacts box on this screen and leave them with the family. It includes the local authority's adult social care line — crews cannot make that referral, so the family contacts them to ask for a care needs assessment, and the carer for a carer's assessment of their own." });
+    }
+
+    if (state.other.falls) {
+      out.routes.push({ src: "falls", short: "Falls referral", p: "Falls service", a: "Refer using a falls referral if criteria are met", t: "Only where there is no suspicion of injury and the GP has not been informed." });
+      out.routes.push({ src: "falls", purpose: "OT, physiotherapy and carer support", p: "UCR / Social", a: "Refer for OT, physiotherapy and carer support", t: "UCR can bring in occupational therapy and physiotherapy for a falls assessment, equipment and mobility." });
+      out.routes.push({ src: "falls", short: "Welfare referral with consent", p: "Welfare", a: "Consider a welfare referral", t: "With the patient's consent, through your local single point of access or social care. Without consent, consider whether a safeguarding referral is the right route instead." });
+    }
 
     /* --- severe pain overrides a community route --- */
     if (tp >= 7 && out.cls !== "high") {
@@ -906,7 +1029,7 @@
       out.cls = "high";
       out.title = "Convey — severe observed pain with no clear explanation";
       out.body = "PAINAD " + tp + "/10 in a patient who cannot tell you where it hurts. Pain at this level points to a hidden injury, an acute abdomen or pressure damage, and is not safe to leave in the community until a cause is found.";
-      out.routes.unshift({ p: "Convey", pill: "ed", a: "Convey after analgesia", t: "Re-examine for a hidden fracture, retention, pressure damage and an acute abdomen before you move the patient." });
+      out.routes.unshift({ src: "painad", p: "Convey", pill: "ed", a: "Convey after analgesia", t: "Re-examine for a hidden fracture, retention, pressure damage and an acute abdomen before you move the patient." });
       out.routes.push({ p: "Rescore", cond: "If the pain has an obvious cause you have treated", a: "Rescore PAINAD after analgesia", t: "A score settling below 4 reopens the community routes. Without the pain, this patient's route would have been — " + wouldHaveBeen + "." });
     }
 
@@ -916,6 +1039,19 @@
       out.body += " You have answered that you are unsure whether the patient can safely stay, so treat everything below as provisional until that is resolved.";
       out.routes.unshift({ p: "Advice", a: "Ring clinical support before you decide", t: "Take these scores to your support desk or a senior clinician. Record the name, the time and the advice given. This option is only required for a non registrant crew." });
       out.routes.push({ p: "Convey", pill: "ed", cond: "If the doubt stands, or you cannot reach them", a: "Convey for assessment", t: "An unresolved question about safety at scene defaults to conveyance." });
+    }
+
+    /* --- a clear 4AT with referrals from other findings is not a green outcome --- */
+    if (out.noCognitive && out.routes.length > 0 && out.cls === "good") out.cls = "ok";
+
+    /* --- nothing found anywhere: this is a discharge, and should say so --- */
+    if (out.noCognitive && out.routes.length === 0) {
+      out.cls = "good";
+      out.title = "Discharge at scene — no referral indicated";
+      out.body = "A 4AT of 0, no observed pain, no reversible cause identified and no falls concern. Nothing here needs a referral today, so this is a decision to leave the patient at home — make it deliberately and record it as one.";
+      out.routes.push({ src: "discharge", pill: "good", short: "Discharge at scene", p: "Discharge", a: "Discharge at scene", t: "Record the baseline you established — it is what the next crew or clinician will compare against. Note who gave the collateral history." });
+      out.routes.push({ src: "discharge", pill: "good", short: "Worsening advice", p: "Worsening advice", a: "Leave written worsening advice", t: "Go through it with the patient and whoever is with them, and leave it somewhere visible. Copy it from the advice box on this screen." });
+      out.routes.push({ src: "discharge", pill: "good", short: "Confirm care package", p: "Check", a: "Confirm the care package", t: "What is already in place, when the next visit is, and whether it is actually running as described. A care package on paper that nobody has attended for a week is not support." });
     }
 
     /* --- safety net --- */
@@ -946,6 +1082,136 @@
     out.alt = [];
     out.legal = [];
     out.closing = null;
+    out.drivers = [];
+    var seenRoute = {};
+    out.routes = out.routes.filter(function (r) {
+      var k = (r.cond || "") + "|" + r.p + "|" + r.a;
+      if (seenRoute[k]) return false;
+      seenRoute[k] = 1;
+      return true;
+    });
+
+    /* a GP notification is not a referral: if nothing else is going out, this is a discharge */
+    /* speaking to a clinician is a referral; sending a form or leaving a leaflet is not */
+    var NON_REFERRAL = ["GP notify", "Discharge", "Check", "Support", "Worsening advice"];
+    if (out.cls !== "high") {
+      var referrals = out.routes.filter(function (r) {
+        return !r.cond && NON_REFERRAL.indexOf(r.p) === -1;
+      });
+      if (referrals.length === 0 && out.routes.length > 0) {
+        out.cls = "good";
+        out.title = "Discharge at scene — GP notification only";
+        out.body += " A GP notification is not a referral, so this is a discharge at scene: make it deliberately and record it as one.";
+        var hasAdvice = out.routes.some(function (r) { return r.short === "Worsening advice"; });
+        if (!hasAdvice) {
+          out.routes.push({ src: "discharge", pill: "good", short: "Worsening advice", p: "Worsening advice", a: "Leave written worsening advice", t: "Go through it with the patient and whoever is with them, and leave it somewhere visible. Copy it from the advice box on this screen." });
+          out.routes.push({ src: "discharge", pill: "good", short: "Confirm care package", p: "Check", a: "Confirm the care package", t: "What is in place, when the next visit is, and whether it is running as described." });
+        }
+      }
+    }
+
+    var t4d = total(state.fourat, FOURAT);
+    var tpd = total(state.painad, PAINAD);
+    var redd = redFlags();
+    function actionFor(src) {
+      var all = out.routes.concat(out.alt || []);
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].src === src) return all[i].p + " — " + all[i].a.toLowerCase();
+      }
+      return null;
+    }
+    if (redd.length) {
+      out.drivers.push({ f: "Time-critical features", d: redd.map(function (r) { return r.name.toLowerCase(); }).join("; "), a: "Convey or escalate" });
+    }
+    out.drivers.push({
+      f: "Cognition",
+      d: "4AT " + t4d + "/12 — " + (t4d >= 4 ? "possible delirium" : t4d >= 1 ? "cognitive impairment, no acute change" : "no cognitive flag"),
+      a: actionFor("cognition") || "no cognitive referral indicated"
+    });
+    if (tpd > 0) {
+      out.drivers.push({
+        f: "Pain",
+        d: "PAINAD " + tpd + "/10 — " + (tpd >= 7 ? "severe" : tpd >= 4 ? "moderate" : "mild") + " observed pain",
+        a: actionFor("painad") || "analgesia and rescore"
+      });
+    }
+    flaggedCauses().forEach(function (c) {
+      if (c.id === "pain" && tpd > 0) return;
+      out.drivers.push({ f: c.name, d: c.name + " suspected or not excluded at scene", a: actionFor(c.id) || "see actions below" });
+    });
+    if (state.other.falls) {
+      out.drivers.push({ f: "Falls", d: "Fall, recurrent falls or fear of falling identified at scene", a: actionFor("falls") || "falls referral" });
+    }
+    if (state.other.social) {
+      out.drivers.push({ f: "Social or family concern", d: "Carer or family struggling, behaviour or decline at home", a: actionFor("social") || "GP notification and support contacts" });
+    }
+
+    var PURPOSE = {
+      painad: "analgesia", pain: "analgesia", infection: "suspected infection",
+      nutrition: "nutrition and carer review", constipation: "bowel management",
+      hydration: "hydration review", medication: "medication review",
+      environment: "carer and equipment support"
+    };
+    function listJoin(a) {
+      if (a.length === 1) return a[0];
+      return a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+    }
+    function labelFor(n) {
+      return n === "GP notify" ? "GP notification"
+        : n === "District nurse" ? "DN referral"
+        : /^UCR/.test(n) ? "UCR referral"
+        : /111/.test(n) ? "111*5 referral"
+        : n === "Convey" ? "Convey"
+        : n === "Advice" ? "Clinical support call"
+        : n === "Worsening advice" ? "Worsening advice"
+        : n === "Rescore" ? "Rescore PAINAD after analgesia"
+        : n === "Own GP / EoL" ? "Own GP or palliative team" : n;
+    }
+    function purposeFor(r) {
+      if (r.purpose) return r.purpose;
+      if (r.src === "cognition") return t4d >= 4 ? "possible delirium" : "cognitive review";
+      return PURPOSE[r.src] || null;
+    }
+    function shortFor(r) {
+      if (r.short) return r.short;
+      var lbl = labelFor(r.p), pur = purposeFor(r);
+      return pur ? lbl + " for " + pur : lbl;
+    }
+
+    /* one entry per service, with everything that service is being asked to do */
+    var groups = {}, order = [], standalone = [], condSteps = [];
+    out.routes.forEach(function (r) {
+      if (r.cond) { condSteps.push(r.cond + ": " + shortFor(r)); return; }
+      if (r.short) {
+        if (standalone.indexOf(r.short) === -1) standalone.push(r.short);
+        return;
+      }
+      var lbl = labelFor(r.p), pur = purposeFor(r);
+      if (!pur) {
+        if (standalone.indexOf(lbl) === -1) standalone.push(lbl);
+        return;
+      }
+      if (!groups[lbl]) { groups[lbl] = []; order.push(lbl); }
+      if (groups[lbl].indexOf(pur) === -1) groups[lbl].push(pur);
+    });
+    var steps = order.map(function (l) { return l + " for " + listJoin(groups[l]); }).concat(standalone);
+    out.steps = steps;
+    out.condSteps = condSteps;
+    out.headline = steps.length ? steps.join(", ") : out.title;
+
+    var why = out.drivers.filter(function (x) {
+      if (x.f === "Time-critical features") return false;
+      if (x.f === "Cognition" && t4d === 0) return false;
+      return true;
+    }).map(function (x) { return x.f.toLowerCase(); });
+    if (out.cls === "high") {
+      out.reason = out.title;
+    } else if (why.length === 0) {
+      out.reason = "No referral indicated.";
+    } else {
+      out.reason = "Driven by " + listJoin(why) + ".";
+    }
+
     if (val("hours") === "out") {
       var viaHub = { "UCR": 1, "UCR / Social": 1, "District nurse": 1 };
       out.routes.forEach(function (r) { if (viaHub[r.p]) r.p = r.p + " via 111 *5"; });
@@ -959,6 +1225,18 @@
       out.alt = alt;
       out.legal = MCA;
       out.safety = [];
+
+      /* the headline was built before the split, so rebuild it from what is left:
+         on a convey outcome the only step is convey */
+      var keepSteps = [], keepCond = [];
+      out.routes.forEach(function (r) {
+        var x = shortFor(r);
+        if (r.cond) { keepCond.push(r.cond + ": " + x); return; }
+        if (keepSteps.indexOf(x) === -1) keepSteps.push(x);
+      });
+      out.steps = keepSteps;
+      out.condSteps = keepCond;
+      out.headline = keepSteps.length ? keepSteps.join(", ") : out.title;
     } else {
       out.closing = {
         title: "If in doubt, convey",
@@ -1076,8 +1354,19 @@
     var flags = flaggedCauses(), red = redFlags();
     var d = decide();
 
-    var h = '<div class="dispo ' + d.cls + '"><div class="dispo-head"><div class="tag">' + d.tag + '</div><h3>' + esc(d.title) + '</h3></div>' +
-      '<div class="dispo-body">' + esc(d.body) + '</div></div>';
+    var h = '<div class="dispo ' + d.cls + '"><div class="dispo-head"><div class="tag">' + d.tag + '</div><h3>' + esc(d.headline) + '</h3>' +
+      '<div class="dispo-reason">' + esc(d.reason) + '</div></div>' +
+      '<div class="dispo-body">' + esc(d.body) + '</div>';
+    if (d.drivers.length) {
+      h += '<div class="drivers"><div class="drivers-head">What is driving this plan</div>';
+      d.drivers.forEach(function (x) {
+        h += '<div class="driver"><div class="driver-f">' + esc(x.f) + '</div>' +
+          '<div class="driver-d">' + esc(x.d) + '</div>' +
+          '<div class="driver-a">&rarr; ' + esc(x.a) + '</div></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
 
     if (d.routes.length) {
       h += '<div class="sub">What to do</div>';
@@ -1109,6 +1398,16 @@
       h += '<div class="sub">Before you leave scene</div><div class="leave-box"><ul class="plain">';
       d.safety.forEach(function (x) { h += '<li>' + esc(x) + '</li>'; });
       h += '</ul></div>';
+    }
+    if (state.other.social) {
+      h += '<div class="sub">Support contacts to leave with them</div>' +
+        '<div class="advice-box"><div class="advice-text" id="contactsText"></div>' +
+        '<button class="btn" id="copyContacts" type="button">Copy support contacts</button></div>';
+    }
+    if (d.cls !== "high") {
+      h += '<div class="sub">Worsening advice to leave with them</div>' +
+        '<div class="advice-box"><div class="advice-text" id="adviceText"></div>' +
+        '<button class="btn" id="copyAdvice" type="button">Copy advice sheet</button></div>';
     }
     if (d.closing) {
       h += '<div class="closing-box"><div class="closing-title">' + esc(d.closing.title) + '</div>' +
@@ -1151,6 +1450,34 @@
     html += '</div>';
 
     el("resBody").innerHTML = html;
+    if (el("contactsText")) {
+      el("contactsText").textContent = CONTACTS;
+      el("copyContacts").addEventListener("click", function () {
+        var btn = this;
+        function done(m) { btn.textContent = m; setTimeout(function () { btn.textContent = "Copy support contacts"; }, 2200); }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(CONTACTS).then(function () { done("Copied"); }, function () { done("Select the text to copy"); });
+            return;
+          }
+        } catch (e) { /* fall through */ }
+        done("Select the text to copy");
+      });
+    }
+    if (el("adviceText")) {
+      el("adviceText").textContent = ADVICE;
+      el("copyAdvice").addEventListener("click", function () {
+        var btn = this;
+        function done(m) { btn.textContent = m; setTimeout(function () { btn.textContent = "Copy advice sheet"; }, 2200); }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ADVICE).then(function () { done("Copied"); }, function () { done("Select the text to copy"); });
+            return;
+          }
+        } catch (e) { /* fall through */ }
+        done("Select the text to copy");
+      });
+    }
     el("handover").textContent = buildHandover(t4, b4, tp, bp, flags, red, d);
   }
 
@@ -1219,14 +1546,8 @@
 
     L.push("");
     L.push("PLAN//");
-    L.push(d.title);
-    var lead = d.body;
-    if (d.routes.length) lead += " " + d.routes[0].a + ". " + d.routes[0].t;
-    L.push(lead);
-    d.routes.slice(1).forEach(function (r) {
-      L.push("");
-      L.push(routeLine(r));
-    });
+    d.steps.forEach(function (x) { L.push(x); });
+    d.condSteps.forEach(function (x) { L.push(x); });
 
     if (d.legal.length) {
       L.push("");
@@ -1277,7 +1598,7 @@
   });
 
   el("resetBtn").addEventListener("click", function () {
-    state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, ctx: {} };
+    state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
     el("notes").value = "";
     el("obsBtn").setAttribute("aria-pressed", "false");
     boot();
@@ -1314,6 +1635,7 @@
     buildScale(FOURAT, el("q4at"), state.fourat, true);
     buildScale(PAINAD, el("qpain"), state.painad, true);
     buildChecklist(PINCH, el("qpinch"), state.pinch, false);
+    buildChecklist(OTHER, el("qother"), state.other, false);
     var now = new Date();
     var day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
     var inHours = day >= 1 && day <= 5 && mins >= 480 && mins < 1110;
