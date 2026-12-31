@@ -1,5 +1,5 @@
 /* DART service worker — makes the tool work with no signal once it has been opened. */
-const CACHE = "dart-v2";
+const CACHE = "dart-v3";
 const ASSETS = [
   "./",
   "./index.html",
