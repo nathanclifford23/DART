@@ -344,6 +344,29 @@
   button.start:hover { filter: brightness(1.07); }
   button.start:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
   .home-note { color: #BFAFD2; font-size: 0.86rem; max-width: 42ch; }
+  .home-meta { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .home-ver { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; color: #8E7BA6; }
+  button.linkish {
+    font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    background: transparent; border: 1px solid #5A3F78; color: #D6C7E8;
+    border-radius: 8px; min-height: 44px; padding: 8px 18px;
+  }
+  button.linkish:hover { background: #2A1540; }
+  button.linkish:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+
+  .gov-block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 15px 16px; margin-bottom: 12px; }
+  .gov-block h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 7px; }
+  .gov-block p { font-size: 0.92rem; }
+  .gov-block p + p { margin-top: 8px; }
+  .gov-block ul { margin: 7px 0 0; padding-left: 20px; font-size: 0.92rem; }
+  .gov-block li { margin: 5px 0; }
+  .gov-block a { color: var(--accent); }
+  .gov-status { border-left: 6px solid var(--warn); }
+  .gov-kv { display: flex; gap: 10px; font-size: 0.9rem; padding: 5px 0; border-top: 1px solid var(--line); }
+  .gov-kv:first-of-type { border-top: 0; }
+  .gov-kv b { flex: none; min-width: 112px; font-weight: 600; }
+  .gov-kv span { color: var(--muted); min-width: 0; }
+  .outcome-foot { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 18px; font-family: var(--font-mono); }
   .home-note b { color: #E6DCF0; display: block; margin-bottom: 4px; font-weight: 600; }
 </style>
 
@@ -369,9 +392,81 @@
       <img class="logo" src="dart-logo.png" alt="DART — Dementia Assessment and Response Tool. Pre-hospital decision support for people living with dementia.">
       <button class="start" id="startBtn" type="button">Start assessment</button>
       <p class="home-note"><b>Decision support, not a diagnosis</b>Rule out a time-critical presentation first. Follow your local clinical guidance and escalate on concern, whatever the scores say.</p>
+      <div class="home-meta">
+        <button class="linkish" id="aboutBtn" type="button">About &amp; governance</button>
+        <div class="home-ver" id="homeVer"></div>
+      </div>
     </div>
   </div>
 </section>
+
+<!-- ============ ABOUT & GOVERNANCE ============ -->
+<section id="s-about" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow red">About &amp; governance</div>
+    <h2>DART</h2>
+    <p>Dementia Assessment &amp; Response Tool — pre-hospital decision support for people living with dementia.</p>
+  </div>
+
+  <div class="gov-block gov-status">
+    <h3>Status</h3>
+    <div class="gov-kv"><b>Version</b><span id="govVer"></span></div>
+    <div class="gov-kv"><b>Status</b><span>Prototype in testing. Not approved for clinical use.</span></div>
+    <div class="gov-kv"><b>Author</b><span id="govAuthor">[name and role]</span></div>
+    <div class="gov-kv"><b>Clinical sign-off</b><span>None. No Clinical Safety Officer has reviewed or approved this tool.</span></div>
+    <div class="gov-kv"><b>Review due</b><span id="govReview">[date]</span></div>
+  </div>
+
+  <div class="gov-block">
+    <h3>Intended use</h3>
+    <p>DART is intended for registered and non-registered ambulance clinicians assessing an adult with known or suspected dementia, or new confusion, at scene — once a time-critical presentation and any local policy conveyance have already been excluded.</p>
+    <p>It supports a single decision: whether this patient can safely remain in the community, and if so which referral route fits. It structures an assessment the clinician is already making. It does not make the decision.</p>
+  </div>
+
+  <div class="gov-block">
+    <h3>What DART is not</h3>
+    <ul>
+      <li>Not a diagnosis. The 4AT screens for delirium; it does not diagnose it, and it does not diagnose dementia.</li>
+      <li>Not a replacement for JRCALC, local policy or your own clinical judgement, all of which take precedence.</li>
+      <li>Not a reason to leave a patient at home. A non-conveyance pathway never excludes conveyance where that is in the patient's best interests.</li>
+      <li>Not a record system. It holds nothing once the assessment is reset.</li>
+      <li>Not a capacity assessment. It prompts you to carry one out and record it.</li>
+    </ul>
+  </div>
+
+  <div class="gov-block">
+    <h3>Evidence base</h3>
+    <ul>
+      <li><a href="https://the4at.com/" target="_blank" rel="noopener">4AT</a> — validated rapid test for delirium, free for use in clinical practice. Reproduced here as published.</li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/12807591/" target="_blank" rel="noopener">PAINAD</a> — Warden, Hurley &amp; Volicer, 2003. Observational pain scale for people who cannot self-report.</li>
+      <li><a href="https://www.nice.org.uk/guidance/cg103" target="_blank" rel="noopener">NICE CG103</a> — delirium: prevention, diagnosis and management.</li>
+      <li><a href="https://www.nice.org.uk/guidance/ng97" target="_blank" rel="noopener">NICE NG97</a> — dementia: assessment, management and support.</li>
+      <li><a href="https://www.legislation.gov.uk/ukpga/2005/9/contents" target="_blank" rel="noopener">Mental Capacity Act 2005</a> — capacity, best interests and lasting powers of attorney.</li>
+      <li><a href="https://www.england.nhs.uk/community-health-services/urgent-community-response-services" target="_blank" rel="noopener">NHS England Urgent Community Response</a> — the two-hour standard this tool refers into.</li>
+      <li><a href="https://www.resus.org.uk/respect" target="_blank" rel="noopener">ReSPECT</a> — emergency care and treatment plans.</li>
+      <li>PINCH ME is a widely used mnemonic for reversible causes of delirium. It is a prompt, not a validated instrument.</li>
+    </ul>
+  </div>
+
+  <div class="gov-block">
+    <h3>Limitations</h3>
+    <p>The 4AT and PAINAD are validated individually, but this combination has not been validated in a pre-hospital setting, and DART as a whole has not been evaluated against patient outcomes.</p>
+    <p>The referral logic — which score, with which support, routes to which service — is clinical consensus reached during development. It is not derived from research, and local UCR criteria, operating hours and single points of access vary and take precedence over anything shown here.</p>
+    <p>The red-flag list is not exhaustive. Absence of a flag is not clearance.</p>
+  </div>
+
+  <div class="gov-block">
+    <h3>Data handling</h3>
+    <p>DART asks for no name, date of birth, address or any other identifier, and has no field in which one could be entered. Everything stays in the device's memory for the length of one assessment and is cleared when you start a new one.</p>
+    <p>Nothing is saved to the device, sent to a server, or seen by anyone but you. The summary becomes a record only when you paste it into your ePCR.</p>
+  </div>
+
+  <div class="gov-block">
+    <h3>Feedback and incidents</h3>
+    <p>Problems, disagreements with a recommendation, or anything confusing at scene: <span id="govContact">[contact]</span>.</p>
+    <p>If anything about DART affected patient care, report it through your service's normal incident reporting process as well. Do not rely on telling the author.</p>
+  </div>
+</main></section>
 
 <!-- ============ WELCOME ============ -->
 <section id="s-welcome" hidden>
@@ -465,8 +560,10 @@
   </div>
   <div class="handover" id="handover"></div>
 
+  <div class="outcome-foot" id="outcomeFoot"></div>
+
   <div class="foot">
-    <p>4AT: MacLullich et al., free for use in clinical practice (4AT.com). PAINAD: Warden, Hurley &amp; Volicer, 2003.</p>
+    <p>4AT: MacLullich et al., free for use in clinical practice (the4at.com). PAINAD: Warden, Hurley &amp; Volicer, 2003.</p>
     <p>Decision support only. The referral suggestion reflects general UK community pathways — your local UCR criteria, operating hours and single point of access take precedence, as does your clinical judgement. Escalate on concern regardless of score.</p>
   </div>
 </main></section>
@@ -482,6 +579,12 @@
 <script>
 (function () {
   "use strict";
+
+  var VERSION = "0.1";
+  var VERSION_DATE = "31 Dec 2026";
+  var REVIEW_DUE = "31 Mar 2027";
+  var AUTHOR = "[your name and role]";
+  var CONTACT = "[add a contact email]";
 
   var STEPS = ["home", "welcome", "4at", "painad", "pinchme", "context", "results"];
   var LABEL = {
@@ -950,9 +1053,13 @@
     note.hidden = true;
   }
 
+  var aboutOpen = false;
+
   function show(i) {
+    aboutOpen = false;
     step = i;
     STEPS.forEach(function (s) { el("s-" + s).hidden = (STEPS[step] !== s); });
+    el("s-about").hidden = true;
     var last = STEPS[step] === "results";
     el("actions").hidden = (STEPS[step] === "home");
     el("nextBtn").hidden = last;
@@ -1151,8 +1258,25 @@
     refresh();
   });
   el("startBtn").addEventListener("click", function () { show(1); });
+
+  el("aboutBtn").addEventListener("click", function () {
+    STEPS.forEach(function (x) { el("s-" + x).hidden = true; });
+    el("s-about").hidden = false;
+    el("bar").hidden = true;
+    el("actions").hidden = false;
+    el("nextBtn").hidden = true;
+    var back = el("backBtn");
+    back.hidden = false;
+    back.textContent = "Back: Home";
+    back.style.flex = "1";
+    aboutOpen = true;
+    window.scrollTo(0, 0);
+  });
   el("nextBtn").addEventListener("click", function () { if (step < STEPS.length - 1) show(step + 1); });
-  el("backBtn").addEventListener("click", function () { if (step > 0) show(step - 1); });
+  el("backBtn").addEventListener("click", function () {
+    if (aboutOpen) { aboutOpen = false; show(0); return; }
+    if (step > 0) show(step - 1);
+  });
 
   el("resetBtn").addEventListener("click", function () {
     state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, ctx: {} };
@@ -1199,7 +1323,17 @@
     buildScale(CONTEXT, el("qctx"), state.ctx, false);
   }
 
+  function stampVersion() {
+    el("homeVer").textContent = "v" + VERSION + " · " + VERSION_DATE;
+    el("govVer").textContent = VERSION + " (" + VERSION_DATE + ")";
+    el("govAuthor").textContent = AUTHOR;
+    el("govReview").textContent = REVIEW_DUE;
+    el("govContact").textContent = CONTACT;
+    el("outcomeFoot").textContent = "DART v" + VERSION + " — prototype. Clinical judgement overrides this recommendation.";
+  }
+
   boot();
+  stampVersion();
   show(0);
 })();
 </script>
