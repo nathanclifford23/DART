@@ -306,7 +306,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   .draft-banner {
-    background: var(--warn); color: var(--alert-ink);
+    background: #A94709; color: #FFFFFF;
     font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
     text-align: center; line-height: 1.35;
     padding-block: 7px;
@@ -397,11 +397,6 @@
       </button>
     </div>
 
-    <div class="field">
-      <label for="ref">Case reference</label>
-      <input id="ref" type="text" inputmode="text" autocomplete="off" placeholder="e.g. CAD 2214 or crew call sign">
-      <small>Optional. Use a job number, not a name — nothing here is saved or sent anywhere.</small>
-    </div>
   </main>
 </section>
 
@@ -455,7 +450,6 @@
   <div class="screen-head">
     <div class="eyebrow">Outcome</div>
     <h2 id="resTitle">Recommended disposition</h2>
-    <p id="resRef"></p>
   </div>
   <div id="dispoBox"></div>
 
@@ -973,8 +967,6 @@
     var b4 = band4at(t4), bp = bandPain(tp);
     var flags = flaggedCauses(), red = redFlags();
     var d = decide();
-    var ref = el("ref").value.trim();
-    el("resRef").textContent = ref ? "Case " + ref : "No case reference entered.";
 
     var h = '<div class="dispo ' + d.cls + '"><div class="dispo-head"><div class="tag">' + d.tag + '</div><h3>' + esc(d.title) + '</h3></div>' +
       '<div class="dispo-body">' + esc(d.body) + '</div></div>';
@@ -1051,7 +1043,7 @@
     html += '</div>';
 
     el("resBody").innerHTML = html;
-    el("handover").textContent = buildHandover(t4, b4, tp, bp, flags, red, d, ref);
+    el("handover").textContent = buildHandover(t4, b4, tp, bp, flags, red, d);
   }
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1071,7 +1063,7 @@
     return routeCode(r.p) + " - " + (r.cond ? r.cond + " — " : "") + r.a + ". " + r.t;
   }
 
-  function buildHandover(t4, b4, tp, bp, flags, red, d, ref) {
+  function buildHandover(t4, b4, tp, bp, flags, red, d) {
     var L = [];
     L.push("DEMENTIA ASSESSMENT//");
 
@@ -1161,7 +1153,6 @@
 
   el("resetBtn").addEventListener("click", function () {
     state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, ctx: {} };
-    el("ref").value = "";
     el("notes").value = "";
     el("obsBtn").setAttribute("aria-pressed", "false");
     boot();
