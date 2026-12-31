@@ -1706,12 +1706,12 @@
     });
 
     L.push("");
-    L.push("PINCH ME//");
+    L.push("PINCHME//");
     PINCH.forEach(function (c) {
       var found = !!state.pinch[c.id];
-      var detail = c.name;
-      if (c.id === "pain" && found) detail = c.name + " — PAINAD " + tp + "/10";
-      L.push(c.k + " = " + (found ? detail : "Nothing identified"));
+      var detail = "Suspected";
+      if (c.id === "pain" && found) detail = "PAINAD " + tp + "/10";
+      L.push(c.name + " = " + (found ? detail + " (add assessment detail)" : "Nothing identified"));
     });
 
     var ctxWords = {
