@@ -805,6 +805,8 @@
       ] }
   ];
 
+  var CAVEAT = "This text should be read, edited and verified by the clinician before use.";
+
   var ADVICE = [
     "ADVICE AFTER AN AMBULANCE VISIT — SUDDEN CONFUSION AND DEMENTIA",
     "",
@@ -836,7 +838,9 @@
     "",
     "WRITE DOWN WHAT CHANGES AND WHEN. It helps whoever sees them next.",
     "",
-    "More information: nhs.uk/conditions/confusion"
+    "More information: nhs.uk/conditions/confusion",
+    "",
+    CAVEAT
   ].join("\n");
 
   var CONTACTS = [
@@ -869,7 +873,9 @@
     "Search 'adult social care' plus your council's name, or go to gov.uk/apply-needs-assessment-social-services",
     "You contact them yourselves — the ambulance service cannot do this for you. Ask for a care needs assessment for the person with dementia, and a carer's assessment for whoever looks after them. Both are free and both are a legal right.",
     "",
-    "In a crisis out of hours, the council's emergency duty team can be reached through the main council number."
+    "In a crisis out of hours, the council's emergency duty team can be reached through the main council number.",
+    "",
+    CAVEAT
   ].join("\n");
 
   var state = { id: Date.now(), feedback: null, feedbackReason: null, red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
@@ -1701,7 +1707,12 @@
 
     L.push("");
     L.push("PINCH ME//");
-    L.push(flags.length ? flags.map(function (c) { return c.name; }).join(", ") : "none flagged");
+    PINCH.forEach(function (c) {
+      var found = !!state.pinch[c.id];
+      var detail = c.name;
+      if (c.id === "pain" && found) detail = c.name + " — PAINAD " + tp + "/10";
+      L.push(c.k + " = " + (found ? detail : "Nothing identified"));
+    });
 
     var ctxWords = {
       hours: { "in": "In hours", "out": "Out of hours" },
@@ -1740,6 +1751,9 @@
         L.push(routeLine(r));
       });
     }
+
+    L.push("");
+    L.push(CAVEAT);
 
     return L.join("\n");
   }
