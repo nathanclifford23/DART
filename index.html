@@ -972,9 +972,9 @@
     var remain = val("remain");
     var ucr = val("ucr");
     var eol = val("eol") === "yes";
-    var urgentName = eol ? "Own GP / EoL" : "111 *5";
+    var urgentName = eol ? "Palliative or own GP" : "111 *5";
     var urgentText = eol
-      ? "the patient's own GP or the local palliative care line — an end-of-life care plan is the exception that allows direct contact"
+      ? "the palliative care team or the patient's own GP — an end-of-life care plan is the exception that allows direct contact"
       : "NHS 111 *5, the healthcare professional line, which routes to the surgery in hours or the out-of-hours service outside them — crews cannot ring the patient's own surgery direct";
     var routineName = "GP notify";
     var routineWhen = hours === "in" ? "for the surgery to action today" : "for the surgery to action on the next working day";
@@ -1016,7 +1016,7 @@
         out.tag = "Disposition";
         out.title = "GP notification — new or worsening delirium";
         out.body = "A 4AT of " + t4 + " suggests new or worsening delirium. With " + supportWord(support) + " in place and the patient safe to stay, this can be managed in the community — but not on your own. Discuss it with a clinician before you leave, then notify the GP. Any reversible causes you found have their own routes below.";
-        out.routes.push({ src: "cognition", short: eol ? "Own GP or palliative team discussion" : "111*5 discussion with a clinician", p: urgentName, a: "Discuss with a clinician before you leave", t: "A 4AT of " + t4 + " is a suspected delirium, and delirium is usually a sign of acute illness. Talk it through with " + urgentText + " before making a non-conveyance decision. Record the name, the time and the advice given." });
+        out.routes.push({ src: "cognition", short: eol ? "Palliative care team or own GP discussion" : "111*5 discussion with a clinician", p: urgentName, a: "Discuss with a clinician before you leave", t: "A 4AT of " + t4 + " is a suspected delirium, and delirium is usually a sign of acute illness. Talk it through with " + urgentText + " before making a non-conveyance decision. Record the name, the time and the advice given." });
         out.routes.push({ src: "cognition", p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", stating plainly that this is new or worsening delirium, what changed, over what period, and who gave that history." });
         out.routes.push({ src: "cognition", p: "Convey", pill: "ed", cond: "If they deteriorate, or nobody can check on them", a: "Convey for assessment", t: "Delirium that worsens, or that nobody is there to notice worsening, is a conveyance." });
       }
@@ -1043,27 +1043,33 @@
       if (c.id === "infection") out.routes.push(ucr === "yes"
         ? { src: c.id, p: "UCR", pill: "ucr", a: "Refer for same-day assessment", t: "UCR can assess, take bloods and dip urine, and arrange antibiotics. Antibiotics can also come through 111 *5. Reassess NEWS2 before you leave." }
         : { src: c.id, p: urgentName, a: "Request a same-day review", t: "Antibiotics need a prescriber today and can come through " + urgentText + ". Where UCR is reachable it can also assess, take bloods and dip urine. Reassess NEWS2 before you leave." });
-      if (c.id === "nutrition") out.routes.push({ src: c.id, p: "UCR / Social", a: "Refer for a carer and nutrition review", t: "Flag poor intake to social care through your local single point of access." });
+      if (c.id === "nutrition") out.routes.push(ucr === "yes"
+        ? { src: c.id, p: "UCR / Social", a: "Refer for a carer and nutrition review", t: "Flag poor intake to social care through your local single point of access." }
+        : { src: c.id, p: urgentName, a: "Request a carer and nutrition review", t: "UCR is not reachable, so route through " + urgentText + ". Flag poor intake to social care through your local single point of access." });
       if (c.id === "constipation") out.routes.push({ src: c.id, p: "District nurse", a: "Refer to the district nursing team", t: "For bowel management. Suspected impaction, obstruction or overflow is a conveyance, not a referral." });
       if (c.id === "hydration") out.routes.push(ucr === "yes"
         ? { src: c.id, p: "UCR", pill: "ucr", a: "Refer for a hydration review", t: "UCR can arrange bloods or subcutaneous fluids in many areas. Clinical dehydration with compromise is a conveyance." }
         : { src: c.id, p: urgentName, a: "Request a hydration review", t: "Route through " + urgentText + ". Clinical dehydration with compromise is a conveyance." });
       if (c.id === "medication") out.routes.push({ src: c.id, p: routineName, a: "Request a medication review", t: "New drugs, anticholinergics and missed doses are frequent culprits. Suspected alcohol or benzodiazepine withdrawal is time-critical, not a referral." });
       if (c.id === "environment") {
-        out.routes.push({ src: c.id, purpose: "OT, physiotherapy and carer support", p: "UCR / Social", a: "Refer for OT, physiotherapy and carer support", t: "Restore glasses, hearing aids, lighting and routine before you leave. UCR can bring in occupational therapy and physiotherapy for equipment, falls risk and mobility." });
+        out.routes.push(ucr === "yes"
+          ? { src: c.id, purpose: "OT, physiotherapy and carer support", p: "UCR / Social", a: "Refer for OT, physiotherapy and carer support", t: "Restore glasses, hearing aids, lighting and routine before you leave. UCR can bring in occupational therapy and physiotherapy for equipment, falls risk and mobility." }
+          : { src: c.id, purpose: "OT, physiotherapy and carer support", p: urgentName, a: "Request OT, physiotherapy and carer support", t: "Restore glasses, hearing aids, lighting and routine before you leave. UCR is not reachable, so route through " + urgentText + "." });
         out.routes.push({ src: c.id, short: "Welfare referral with consent", p: "Welfare", a: "Consider a welfare referral", t: "With the patient's consent, through your local single point of access or social care. Without consent, consider whether a safeguarding referral is the right route instead." });
       }
     });
 
     if (state.other.social) {
       out.routes.push({ src: "social", purpose: "social or family concern", p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", setting out what has changed at home, who is struggling and why. Carer breakdown is usually visible to a crew long before it reaches the GP." });
-      out.routes.push({ src: "social", short: urgentName + " if support is unsafe tonight", p: urgentName, a: "Discuss with a clinician if tonight is unsafe", t: "Where the support has gone and the patient cannot be left as things stand, talk it through with " + urgentText + " rather than leaving it to a referral that lands tomorrow." });
+      out.routes.push({ src: "social", short: (eol ? "Palliative care team or own GP" : "111*5 referral") + " if support is unsafe tonight", p: urgentName, a: "Discuss with a clinician if tonight is unsafe", t: "Where the support has gone and the patient cannot be left as things stand, talk it through with " + urgentText + " rather than leaving it to a referral that lands tomorrow." });
       out.routes.push({ src: "social", short: "give support contacts including local social services", p: "Support", a: "Leave the support contacts", t: "Copy them from the contacts box on this screen and leave them with the family. It includes the local authority's adult social care line — crews cannot make that referral, so the family contacts them to ask for a care needs assessment, and the carer for a carer's assessment of their own." });
     }
 
     if (state.other.falls) {
       out.routes.push({ src: "falls", short: "Falls referral", p: "Falls service", a: "Refer using a falls referral if criteria are met", t: "Only where there is no suspicion of injury and the GP has not been informed." });
-      out.routes.push({ src: "falls", purpose: "OT, physiotherapy and carer support", p: "UCR / Social", a: "Refer for OT, physiotherapy and carer support", t: "UCR can bring in occupational therapy and physiotherapy for a falls assessment, equipment and mobility." });
+      out.routes.push(ucr === "yes"
+        ? { src: "falls", purpose: "OT, physiotherapy and carer support", p: "UCR / Social", a: "Refer for OT, physiotherapy and carer support", t: "UCR can bring in occupational therapy and physiotherapy for a falls assessment, equipment and mobility." }
+        : { src: "falls", purpose: "OT, physiotherapy and carer support", p: urgentName, a: "Request OT, physiotherapy and carer support", t: "UCR is not reachable, so route through " + urgentText + " for a falls assessment, equipment and mobility." });
       out.routes.push({ src: "falls", short: "Welfare referral with consent", p: "Welfare", a: "Consider a welfare referral", t: "With the patient's consent, through your local single point of access or social care. Without consent, consider whether a safeguarding referral is the right route instead." });
     }
 
@@ -1077,6 +1083,9 @@
       out.routes.push({ p: "Rescore", cond: "If the pain has an obvious cause you have treated", a: "Rescore PAINAD after analgesia", t: "A score settling below 4 reopens the community routes. Without the pain, this patient's route would have been — " + wouldHaveBeen + "." });
     }
 
+    /* --- route count from findings alone, before the unsure overlay adds its own --- */
+    var findingRoutes = out.routes.length;
+
     /* --- unresolved doubt about staying at scene --- */
     if (unsure) {
       if (out.cls !== "high") out.cls = "mid";
@@ -1086,10 +1095,18 @@
     }
 
     /* --- a clear 4AT with referrals from other findings is not a green outcome --- */
-    if (out.noCognitive && out.routes.length > 0 && out.cls === "good") out.cls = "ok";
+    if (out.noCognitive && findingRoutes > 0 && out.cls !== "high") {
+      if (out.cls === "good") out.cls = "ok";
+      out.title = "Referral on physical findings — cognition clear";
+    }
+
+    /* --- a clear 4AT, nothing found, but doubt unresolved --- */
+    if (out.noCognitive && findingRoutes === 0 && unsure && out.cls !== "high") {
+      out.title = "Nothing found — but the doubt about staying is unresolved";
+    }
 
     /* --- nothing found anywhere: this is a discharge, and should say so --- */
-    if (out.noCognitive && out.routes.length === 0) {
+    if (out.noCognitive && findingRoutes === 0 && !unsure) {
       out.cls = "good";
       out.title = "Discharge at scene — no referral indicated";
       out.body = "A 4AT of 0, no observed pain, no reversible cause identified and no falls concern. Nothing here needs a referral today, so this is a decision to leave the patient at home — make it deliberately and record it as one.";
@@ -1142,7 +1159,8 @@
       var referrals = out.routes.filter(function (r) {
         return !r.cond && NON_REFERRAL.indexOf(r.p) === -1;
       });
-      if (referrals.length === 0 && out.routes.length > 0) {
+      var hasGpNotify = out.routes.some(function (r) { return !r.cond && r.p === "GP notify"; });
+      if (referrals.length === 0 && out.routes.length > 0 && hasGpNotify) {
         out.cls = "good";
         out.title = "Discharge at scene — GP notification only";
         out.body += " A GP notification is not a referral, so this is a discharge at scene: make it deliberately and record it as one.";
@@ -1191,8 +1209,14 @@
     }
 
     if (val("hours") === "out") {
-      var viaHub = { "UCR": 1, "UCR / Social": 1, "District nurse": 1 };
-      out.routes.forEach(function (r) { if (viaHub[r.p]) r.p = r.p + " via 111 *5"; });
+      var inHours = { "UCR": "Urgent Community Response", "UCR / Social": "Urgent Community Response", "District nurse": "the district nursing team" };
+      out.routes.forEach(function (r) {
+        var direct = inHours[r.p];
+        if (!direct) return;
+        r.p = "111 *5";
+        r.t = r.t + " Out of hours this goes through 111 *5. In hours, refer direct to " + direct + ".";
+        if (r.short) r.short = r.short.replace("UCR referral", "111*5 referral");
+      });
     }
 
     var PURPOSE = {
@@ -1216,7 +1240,7 @@
         : n === "Advice" ? "Clinical support call"
         : n === "Worsening advice" ? "Worsening advice"
         : n === "Rescore" ? "Rescore PAINAD after analgesia"
-        : n === "Own GP / EoL" ? "Own GP or palliative team" : n) + via;
+        : n === "Palliative or own GP" ? "Palliative care team or own GP" : n) + via;
     }
 
     /* these are actions, not services being asked to do something */
@@ -1640,9 +1664,9 @@
     var via = "";
     if (/ via 111 \*5$/.test(p)) { via = " via 111*5"; p = p.replace(/ via 111 \*5$/, ""); }
     var map = {
-      "111 *5": "111*5", "Own GP / EoL": "OWN GP", "GP notify": "GP",
+      "111 *5": "111*5", "GP notify": "GP",
       "UCR": "UCR", "UCR / Social": "UCR", "District nurse": "DN",
-      "Convey": "CONVEY", "Advice": "ADVICE", "Rescore": "RESCORE"
+      "Convey": "CONVEY", "Advice": "ADVICE", "Rescore": "RESCORE", "Palliative or own GP": "PALLIATIVE/GP"
     };
     return (map[p] || p.toUpperCase()) + via;
   }
