@@ -41,8 +41,8 @@
     --accent: #6B21C4;
     --accent-ink: #FFFFFF;
     --accent-soft: #ECE1FA;
-    --warn: #A94709;
-    --warn-soft: #FCE7D6;
+    --warn: #B01257;
+    --warn-soft: #FBE0EC;
     --alert: #A6102E;
     --alert-ink: #FFFFFF;
     --alert-soft: #FADDE3;
@@ -50,7 +50,7 @@
     --good-ink: #FFFFFF;
     --good-soft: #DCEDE4;
     --brand-deep: #1E0B30;
-    --brand-orange: #F26A1B;
+    --brand-orange: #EC2E7C;
     --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
     --r: 10px;
@@ -66,8 +66,8 @@
       --accent: #B47CF5;
       --accent-ink: #160824;
       --accent-soft: #2B1544;
-      --warn: #F08A3C;
-      --warn-soft: #3A2210;
+      --warn: #F56FA8;
+      --warn-soft: #3B1026;
       --alert: #F4738E;
       --alert-ink: #220610;
       --alert-soft: #3C101E;
@@ -87,8 +87,8 @@
     --accent: #B47CF5;
     --accent-ink: #160824;
     --accent-soft: #2B1544;
-    --warn: #F08A3C;
-    --warn-soft: #3A2210;
+    --warn: #F56FA8;
+    --warn-soft: #3B1026;
     --alert: #F4738E;
     --alert-ink: #220610;
     --alert-soft: #3C101E;
@@ -178,7 +178,7 @@
   .opt-pts { flex: none; font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
   .opt[aria-pressed="true"] { background: var(--accent-soft); }
   .opt[aria-pressed="true"] .dot { border-color: var(--accent); }
-  .opt[aria-pressed="true"] .dot::after { background: var(--accent); }
+  .opt[aria-pressed="true"] .dot::after { background: var(--warn); }
   .opt[aria-pressed="true"] .opt-text { font-weight: 600; }
   .opt[aria-pressed="true"] .opt-pts { color: var(--accent); }
 
@@ -199,6 +199,9 @@
   .check[aria-pressed="true"] .box svg { opacity: 1; }
   .check.red[aria-pressed="true"] { background: var(--alert-soft); }
   .check.red[aria-pressed="true"] .box { border-color: var(--alert); background: var(--alert); }
+  .check.good[aria-pressed="true"] { background: var(--good-soft); }
+  .check.good[aria-pressed="true"] .box { border-color: var(--good); background: var(--good); }
+  .check.good[aria-pressed="true"] .box svg { stroke: var(--good-ink); }
   .letter { flex: none; width: 26px; font-family: var(--font-mono); font-weight: 600; font-size: 1.05rem; color: var(--accent); }
   .check-body { flex: 1; min-width: 0; }
   .check-body b { display: block; font-size: 0.98rem; font-weight: 600; }
@@ -352,7 +355,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   .draft-banner {
-    background: #A94709; color: #FFFFFF;
+    background: #B01257; color: #FFFFFF;
     font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
     text-align: center; line-height: 1.35;
     padding-block: 6px;
@@ -379,7 +382,7 @@
   .home-in img.logo { width: 100%; max-width: 440px; height: auto; display: block; }
   button.start {
     font: inherit; font-weight: 600; font-size: 1.1rem; cursor: pointer;
-    background: var(--brand-orange); color: #1B0A02;
+    background: var(--brand-orange); color: #FFFFFF;
     border: 0; border-radius: 12px;
     min-height: 60px; padding: 10px 44px; width: 100%; max-width: 360px;
     line-height: 1.25;
@@ -540,7 +543,7 @@
     <div id="redBanner" hidden></div>
 
     <div class="q" style="margin-top:14px">
-      <button type="button" class="check" id="obsBtn" aria-pressed="false">
+      <button type="button" class="check good" id="obsBtn" aria-pressed="false">
         <span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 L6.3 12 L13 4.5"/></svg></span>
         <span class="check-body"><b>Full observations taken and the list above considered</b><span>Required before the assessment opens.</span></span>
       </button>
@@ -1314,8 +1317,7 @@
     if (name === "welcome") {
       next.textContent = red.length ? "Convey, follow local policy" : "Start assessment";
       if (red.length) next.classList.add("danger");
-      next.disabled = !state.obs;
-      note.textContent = state.obs ? "" : "Obs";
+      next.disabled = !(state.obs || red.length);
     } else if (name === "4at") {
       var a = answered(state.fourat, FOURAT);
       next.textContent = "Next: PAINAD";
