@@ -21,13 +21,6 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   body::before { display: none !important; }
-  /* belt and braces: even if iOS draws the app under the status bar, the banner
-     text starts below it rather than behind the clock */
-  .draft-banner {
-    padding-top: calc(7px + env(safe-area-inset-top, 0px)) !important;
-    position: relative;
-    z-index: 40;
-  }
   html, body { margin: 0; }
   body { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
   img { max-width: 100%; }
@@ -154,7 +147,7 @@
     max-width: 880px; margin: 0 auto;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
-    padding-block: 20px 136px;
+    padding-block: 20px 172px;
   }
   .eyebrow { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
   .eyebrow.red { color: var(--alert); }
@@ -349,7 +342,7 @@
     background: #A94709; color: #FFFFFF;
     font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
     text-align: center; line-height: 1.35;
-    padding-block: 7px;
+    padding-block: 6px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
@@ -357,7 +350,7 @@
   /* ---- home ---- */
   .home {
     padding-top: 40px;
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
     background: radial-gradient(120% 90% at 50% 0%, #34134F 0%, var(--brand-deep) 60%, #120620 100%);
     min-height: 100vh;
     min-height: calc(100svh - env(safe-area-inset-bottom, 0px));
@@ -406,9 +399,6 @@
   .outcome-foot { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 18px; font-family: var(--font-mono); }
   .home-note b { color: #E6DCF0; display: block; margin-bottom: 4px; font-weight: 600; }
 </style>
-
-<!-- DRAFT BANNER — delete this one line when DART is signed off -->
-<div class="draft-banner">Draft — in testing, not approved for clinical use</div>
 
 <div class="bar" id="bar" hidden>
   <div class="bar-in">
@@ -609,18 +599,20 @@
 </main></section>
 
 <div class="actions" id="actions">
-  <div class="actions-in">
+  <div class="actions-in" id="actionsIn">
     <button class="btn" id="backBtn" type="button">Back</button>
     <button class="btn primary" id="nextBtn" type="button">Start assessment</button>
     <div class="step-note" id="stepNote"></div>
   </div>
+  <!-- DRAFT BANNER — delete this one line when DART is signed off -->
+  <div class="draft-banner">Draft — in testing, not approved for clinical use</div>
 </div>
 
 <script>
 (function () {
   "use strict";
 
-  var VERSION = "0.1";
+  var VERSION = "0.8";
   var VERSION_DATE = "31 Dec 2026";
   var REVIEW_DUE = "31 Mar 2027";
   var AUTHOR = "Nathan Weedon, Paramedic";
@@ -1337,7 +1329,7 @@
     STEPS.forEach(function (s) { el("s-" + s).hidden = (STEPS[step] !== s); });
     el("s-about").hidden = true;
     var last = STEPS[step] === "results";
-    el("actions").hidden = (STEPS[step] === "home");
+    el("actionsIn").hidden = (STEPS[step] === "home");
     el("nextBtn").hidden = last;
     window.scrollTo(0, 0);
     if (STEPS[step] === "pinchme") autoTickPain();
@@ -1582,7 +1574,7 @@
     STEPS.forEach(function (x) { el("s-" + x).hidden = true; });
     el("s-about").hidden = false;
     el("bar").hidden = true;
-    el("actions").hidden = false;
+    el("actionsIn").hidden = false;
     el("nextBtn").hidden = true;
     var back = el("backBtn");
     back.hidden = false;
