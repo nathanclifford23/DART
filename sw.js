@@ -1,7 +1,7 @@
 /* DART service worker.
    Page HTML: network first, so a new upload shows up straight away when there is signal.
    Everything else: cache first, so the tool still runs with no signal. */
-const CACHE = "dart-v4";
+const CACHE = "dart-v5";
 const ASSETS = [
   "./",
   "./index.html",
