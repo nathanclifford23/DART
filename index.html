@@ -322,6 +322,19 @@
     background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
     padding: 12px; margin-bottom: 12px;
   }
+  .fb-box { border: 2px solid var(--accent); border-radius: var(--r); background: var(--surface); padding: 16px; margin-bottom: 14px; }
+  .fb-q { font-size: 1.08rem; font-weight: 600; margin-bottom: 4px; }
+  .fb-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
+  .fb-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fb-btn { font: inherit; font-weight: 600; cursor: pointer; border-radius: var(--r); min-height: 52px; padding: 9px 26px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); flex: 1; min-width: 120px; }
+  .fb-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .fb-btn.yes { border-color: var(--good); color: var(--good); }
+  .fb-btn.no { border-color: var(--alert); color: var(--alert); }
+  .fb-btn.yes[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--good-ink); }
+  .fb-btn.no[aria-pressed="true"] { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
+  .fb-reason { font: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer; border-radius: 8px; min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; }
+  .fb-reason[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: var(--alert-ink); font-weight: 600; }
+  .fb-done { font-size: 0.92rem; color: var(--muted); margin-top: 10px; }
   .closing-box { border: 2px solid var(--warn); background: var(--warn-soft); border-radius: var(--r); padding: 16px; margin-top: 16px; }
   .closing-title { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
   .closing-text { font-size: 0.93rem; }
@@ -489,6 +502,17 @@
   </div>
 
   <div class="gov-block">
+    <h3>Test data</h3>
+    <p id="logCount">No assessments recorded on this device.</p>
+    <p>Scores, tick boxes, context answers and the disposition only. Scene notes are never recorded. Everything stays on this device until you export it, and clearing Safari's website data erases it.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" id="dlCsv" type="button">Download CSV</button>
+      <button class="btn" id="copyCsv" type="button">Copy CSV</button>
+      <button class="btn" id="clearLog" type="button">Clear</button>
+    </div>
+  </div>
+
+  <div class="gov-block">
     <h3>Feedback and incidents</h3>
     <p>Problems, disagreements with a recommendation, or anything confusing at scene: <span id="govContact">[contact]</span>.</p>
     <p>If anything about DART affected patient care, report it through your service's normal incident reporting process as well. Do not rely on telling the author.</p>
@@ -550,17 +574,13 @@
   <div class="screen-head">
     <div class="eyebrow">Assessment 3 of 4</div>
     <h2>PINCH ME — reversible causes</h2>
-    <p>Tap anything you suspect or cannot exclude at scene. Each one is a treatable driver of acute confusion, and each one shapes the referral.</p>
+    <p>Tap anything you suspect, have found on assessment or cannot exclude at scene. Each one is a treatable driver of acute confusion and each one shapes the referral.</p>
   </div>
   <div class="note" id="painAuto" hidden></div>
   <div class="q"><div id="qpinch"></div></div>
 
   <div class="sub">Other needs</div>
   <div class="q"><div id="qother"></div></div>
-  <div class="field">
-    <label for="notes">Scene notes</label>
-    <textarea id="notes" rows="4" placeholder="Baseline from family or carer, medication changes, recent falls, catheter, usual mobility…"></textarea>
-  </div>
 </main></section>
 
 <!-- ============ CONTEXT ============ -->
@@ -586,7 +606,6 @@
 
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
     <button class="btn" id="copyBtn" type="button">Copy for paperwork</button>
-    <button class="btn" id="resetBtn" type="button">New assessment</button>
   </div>
   <div class="handover" id="handover"></div>
 
@@ -598,10 +617,22 @@
   </div>
 </main></section>
 
+<!-- ============ FINISH ============ -->
+<section id="s-finish" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Finish</div>
+    <h2>One question before you close</h2>
+    <p>This is the only thing DART asks of you, and it is the whole point of the test.</p>
+  </div>
+  <div id="feedbackBox"></div>
+</main></section>
+
 <div class="actions" id="actions">
   <div class="actions-in" id="actionsIn">
     <button class="btn" id="backBtn" type="button">Back</button>
     <button class="btn primary" id="nextBtn" type="button">Start assessment</button>
+    <button class="btn primary" id="resetBtn" type="button" hidden>Finish</button>
+    <button class="btn primary" id="doneBtn" type="button" hidden>Done</button>
     <div class="step-note" id="stepNote"></div>
   </div>
   <!-- DRAFT BANNER — delete this one line when DART is signed off -->
@@ -820,7 +851,7 @@
     "In a crisis out of hours, the council's emergency duty team can be reached through the main council number."
   ].join("\n");
 
-  var state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
+  var state = { id: Date.now(), feedback: null, feedbackReason: null, red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
 
   function el(id) { return document.getElementById(id); }
   function tick() {
@@ -1273,7 +1304,8 @@
     var back = el("backBtn");
     back.hidden = (step === 0);
     if (step > 0) back.textContent = "Back: " + SHORT[STEPS[step - 1]];
-    back.style.flex = (name === "results") ? "1" : "none";
+    back.style.flex = "none";
+    el("resetBtn").hidden = (name !== "results");
     var next = el("nextBtn");
     var note = el("stepNote");
     note.textContent = "";
@@ -1321,13 +1353,16 @@
     note.hidden = true;
   }
 
-  var aboutOpen = false;
+  var aboutOpen = false, finishOpen = false;
 
   function show(i) {
     aboutOpen = false;
+    finishOpen = false;
     step = i;
     STEPS.forEach(function (s) { el("s-" + s).hidden = (STEPS[step] !== s); });
     el("s-about").hidden = true;
+    el("s-finish").hidden = true;
+    el("doneBtn").hidden = true;
     var last = STEPS[step] === "results";
     el("actionsIn").hidden = (STEPS[step] === "home");
     el("nextBtn").hidden = last;
@@ -1471,6 +1506,105 @@
       });
     }
     el("handover").textContent = buildHandover(t4, b4, tp, bp, flags, red, d);
+    lastD = d; lastT4 = t4; lastTp = tp;
+    logAssessment(d, t4, tp);
+  }
+
+  var LOG_KEY = "dart-log-v1";
+
+  function readLog() {
+    try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+  function writeLog(rows) {
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(rows)); } catch (e) { /* storage unavailable */ }
+  }
+
+  var REASONS = [
+    "Conveyed instead",
+    "Different referral used",
+    "Local policy differs",
+    "Clinically inappropriate for this patient"
+  ];
+  var lastD = null, lastT4 = 0, lastTp = 0;
+
+  function renderFeedback() {
+    var host = el("feedbackBox");
+    if (!host) return;
+    var h = '<div class="fb-box"><div class="fb-q">Was this decision appropriate?</div>' +
+      '<div class="fb-sub">Your answer is saved with this assessment for the test. Nothing identifiable is recorded.</div>' +
+      '<div class="fb-row">' +
+      '<button class="fb-btn yes" id="fbYes" type="button" aria-pressed="' + (state.feedback === "yes") + '">Yes</button>' +
+      '<button class="fb-btn no" id="fbNo" type="button" aria-pressed="' + (state.feedback === "no") + '">No</button>' +
+      '</div>';
+    if (state.feedback === "no") {
+      h += '<div class="fb-sub" style="margin:14px 0 8px">What happened instead?</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px">';
+      REASONS.forEach(function (r, i) {
+        h += '<button class="fb-reason" type="button" data-r="' + i + '" aria-pressed="' + (state.feedbackReason === r) + '">' + esc(r) + '</button>';
+      });
+      h += '</div>';
+    }
+    if (state.feedback) h += '<div class="fb-done">Saved. Tap Done to close this assessment.</div>';
+    h += '</div>';
+    host.innerHTML = h;
+
+    el("fbYes").addEventListener("click", function () { setFeedback("yes"); });
+    el("fbNo").addEventListener("click", function () { setFeedback("no"); });
+    host.querySelectorAll(".fb-reason").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.feedbackReason = REASONS[parseInt(b.getAttribute("data-r"), 10)];
+        if (lastD) logAssessment(lastD, lastT4, lastTp);
+        renderFeedback();
+      });
+    });
+  }
+
+  function setFeedback(v) {
+    state.feedback = v;
+    if (v === "yes") state.feedbackReason = null;
+    if (lastD) logAssessment(lastD, lastT4, lastTp);
+    renderFeedback();
+    el("doneBtn").disabled = false;
+  }
+
+  function logAssessment(d, t4, tp) {
+    var row = { id: state.id, when: new Date().toISOString() };
+    row["Red flags"] = redFlags().map(function (r) { return r.name; }).join("; ");
+    FOURAT.forEach(function (q) { row["4AT " + q.title] = state.fourat[q.id] ? state.fourat[q.id].points : ""; });
+    row["4AT total"] = t4;
+    PAINAD.forEach(function (q) { row["PAINAD " + q.title] = state.painad[q.id] ? state.painad[q.id].points : ""; });
+    row["PAINAD total"] = tp;
+    PINCH.forEach(function (c) { row["PINCH " + c.name] = state.pinch[c.id] ? "yes" : ""; });
+    OTHER.forEach(function (c) { row[c.name] = state.other[c.id] ? "yes" : ""; });
+    CONTEXT.forEach(function (q) { row[q.title] = state.ctx[q.id] ? state.ctx[q.id].label : ""; });
+    row["Outcome"] = d.cls === "high" ? "Convey" : d.cls === "good" ? "Discharge" : "Referral";
+    row["Disposition"] = d.title;
+    row["Steps"] = d.steps.join("; ");
+    row["Decision appropriate"] = state.feedback || "";
+    row["If not, what happened"] = state.feedbackReason || "";
+
+    var rows = readLog();
+    var at = -1;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].id === state.id) { at = i; break; } }
+    if (at >= 0) rows[at] = row; else rows.push(row);
+    writeLog(rows);
+  }
+
+  function logCsv() {
+    var rows = readLog();
+    if (!rows.length) return "";
+    var cols = [];
+    rows.forEach(function (r) {
+      Object.keys(r).forEach(function (k) { if (k !== "id" && cols.indexOf(k) === -1) cols.push(k); });
+    });
+    function cell(v) {
+      v = (v === undefined || v === null) ? "" : String(v);
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    var out = [cols.join(",")];
+    rows.forEach(function (r) { out.push(cols.map(function (c) { return cell(r[c]); }).join(",")); });
+    return out.join("\n");
   }
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1556,8 +1690,6 @@
       });
     }
 
-    var n = el("notes").value.trim();
-    if (n) { L.push(""); L.push("NOTES//"); L.push(n); }
     return L.join("\n");
   }
 
@@ -1570,7 +1702,63 @@
   });
   el("startBtn").addEventListener("click", function () { show(1); });
 
+  function refreshLogCount() {
+    var n = readLog().length;
+    el("logCount").textContent = n === 0
+      ? "No assessments recorded on this device."
+      : n + (n === 1 ? " assessment" : " assessments") + " recorded on this device.";
+  }
+
+  el("dlCsv").addEventListener("click", function () {
+    var csv = logCsv();
+    if (!csv) { this.textContent = "Nothing to export"; var b = this; setTimeout(function () { b.textContent = "Download CSV"; }, 2000); return; }
+    try {
+      var blob = new Blob([csv], { type: "text/csv" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "dart-test-data.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {
+      this.textContent = "Use Copy CSV instead";
+      var btn = this;
+      setTimeout(function () { btn.textContent = "Download CSV"; }, 2500);
+    }
+  });
+
+  el("copyCsv").addEventListener("click", function () {
+    var btn = this, csv = logCsv();
+    function done(m) { btn.textContent = m; setTimeout(function () { btn.textContent = "Copy CSV"; }, 2200); }
+    if (!csv) { done("Nothing to export"); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(csv).then(function () { done("Copied"); }, function () { done("Copy unavailable"); });
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    done("Copy unavailable");
+  });
+
+  el("clearLog").addEventListener("click", function () {
+    var btn = this;
+    if (btn.dataset.armed !== "1") {
+      btn.dataset.armed = "1";
+      btn.textContent = "Tap again to erase";
+      setTimeout(function () { btn.dataset.armed = ""; btn.textContent = "Clear"; }, 4000);
+      return;
+    }
+    writeLog([]);
+    btn.dataset.armed = "";
+    btn.textContent = "Cleared";
+    refreshLogCount();
+    setTimeout(function () { btn.textContent = "Clear"; }, 2000);
+  });
+
   el("aboutBtn").addEventListener("click", function () {
+    refreshLogCount();
     STEPS.forEach(function (x) { el("s-" + x).hidden = true; });
     el("s-about").hidden = false;
     el("bar").hidden = true;
@@ -1585,13 +1773,30 @@
   });
   el("nextBtn").addEventListener("click", function () { if (step < STEPS.length - 1) show(step + 1); });
   el("backBtn").addEventListener("click", function () {
+    if (finishOpen) { finishOpen = false; show(STEPS.length - 1); return; }
     if (aboutOpen) { aboutOpen = false; show(0); return; }
     if (step > 0) show(step - 1);
   });
 
   el("resetBtn").addEventListener("click", function () {
-    state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
-    el("notes").value = "";
+    STEPS.forEach(function (x) { el("s-" + x).hidden = true; });
+    el("s-about").hidden = true;
+    el("s-finish").hidden = false;
+    el("bar").hidden = true;
+    el("backBtn").hidden = false;
+    el("backBtn").textContent = "Back: Outcome";
+    el("nextBtn").hidden = true;
+    el("resetBtn").hidden = true;
+    el("doneBtn").hidden = false;
+    el("doneBtn").disabled = !state.feedback;
+    finishOpen = true;
+    renderFeedback();
+    window.scrollTo(0, 0);
+  });
+
+  el("doneBtn").addEventListener("click", function () {
+    finishOpen = false;
+    state = { id: Date.now(), feedback: null, feedbackReason: null, red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
     el("obsBtn").setAttribute("aria-pressed", "false");
     boot();
     redBanner();
