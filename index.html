@@ -326,7 +326,7 @@
   .route-key {
     display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
     letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 5px;
-    background: var(--surface-2); border: 1px solid var(--line);
+    background: var(--refer-fill); border: 1px solid var(--refer-fill); color: var(--refer-ink);
   }
   .route-card.ed .route-key { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
   .route-card.ucr .route-key { background: var(--refer-fill); border-color: var(--refer-fill); color: var(--refer-ink); }
@@ -1176,6 +1176,12 @@
           out.routes.push({ src: "discharge", pill: "good", short: "Confirm care package", p: "Check", a: "Confirm the care package", t: "What is in place, when the next visit is, and whether it is running as described." });
         }
       }
+    }
+
+    /* on a discharge outcome every card carries the discharge colour, so the
+       screen does not show amber steps under a green disposition */
+    if (out.cls === "good") {
+      out.routes.forEach(function (r) { if (!r.cond && !r.pill) r.pill = "good"; });
     }
 
     var t4d = total(state.fourat, FOURAT);
