@@ -32,17 +32,19 @@
 <style>
   /* Layout: one scrolling column under a sticky score bar, with a fixed action bar at the foot for thumb reach on a tablet held two-handed. */
   :root {
-    --bg: #F5F3F8;
+    --bg: #F4F4F6;
     --surface: #FFFFFF;
-    --surface-2: #ECE7F3;
-    --fg: #1A1322;
-    --muted: #5F5670;
-    --line: #DAD2E5;
-    --accent: #6B21C4;
+    --surface-2: #ECEBEF;
+    --fg: #1B1A20;
+    --muted: #5E5B66;
+    --line: #DBD9E0;
+    --accent: #4A3B63;
     --accent-ink: #FFFFFF;
-    --accent-soft: #ECE1FA;
-    --warn: #B01257;
-    --warn-soft: #FBE0EC;
+    --accent-soft: #EDEAF2;
+    --warn: #A8215E;
+    --warn-fill: #8E2A5C;
+    --warn-ink: #FFFFFF;
+    --warn-soft: #F8E8F0;
     --alert: #A6102E;
     --alert-ink: #FFFFFF;
     --alert-soft: #FADDE3;
@@ -57,17 +59,19 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #110C18;
-      --surface: #1A1423;
-      --surface-2: #251D30;
-      --fg: #ECE6F3;
-      --muted: #9A90A9;
-      --line: #332942;
-      --accent: #B47CF5;
-      --accent-ink: #160824;
-      --accent-soft: #2B1544;
-      --warn: #F56FA8;
-      --warn-soft: #3B1026;
+      --bg: #141318;
+      --surface: #1D1C23;
+      --surface-2: #272630;
+      --fg: #E9E7EE;
+      --muted: #9793A3;
+      --line: #343240;
+      --accent: #AFA2C6;
+      --accent-ink: #1A1626;
+      --accent-soft: #272133;
+      --warn: #EE86B2;
+      --warn-fill: #B85584;
+      --warn-ink: #1F0A14;
+      --warn-soft: #301925;
       --alert: #F4738E;
       --alert-ink: #220610;
       --alert-soft: #3C101E;
@@ -78,17 +82,19 @@
     }
   }
   :root[data-theme="dark"] {
-    --bg: #110C18;
-    --surface: #1A1423;
-    --surface-2: #251D30;
-    --fg: #ECE6F3;
-    --muted: #9A90A9;
-    --line: #332942;
-    --accent: #B47CF5;
-    --accent-ink: #160824;
-    --accent-soft: #2B1544;
-    --warn: #F56FA8;
-    --warn-soft: #3B1026;
+    --bg: #141318;
+    --surface: #1D1C23;
+    --surface-2: #272630;
+    --fg: #E9E7EE;
+    --muted: #9793A3;
+    --line: #343240;
+    --accent: #AFA2C6;
+    --accent-ink: #1A1626;
+    --accent-soft: #272133;
+    --warn: #EE86B2;
+    --warn-fill: #B85584;
+    --warn-ink: #1F0A14;
+    --warn-soft: #301925;
     --alert: #F4738E;
     --alert-ink: #220610;
     --alert-soft: #3C101E;
@@ -277,8 +283,8 @@
   .dispo.mid { border-color: var(--warn); }
   .dispo-head { padding: 16px; background: var(--accent); color: var(--accent-ink); }
   .dispo.high .dispo-head { background: var(--alert); color: var(--alert-ink); }
-  .dispo.mid .dispo-head, .dispo.ok .dispo-head { background: var(--warn); color: var(--alert-ink); }
-  .dispo.ok { border-color: var(--warn); }
+  .dispo.mid .dispo-head, .dispo.ok .dispo-head { background: var(--warn-fill); color: var(--warn-ink); }
+  .dispo.ok { border-color: var(--warn-fill); }
   .dispo.good { border-color: var(--good); }
   .dispo.good .dispo-head { background: var(--good); color: var(--good-ink); }
   .dispo-head .tag { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: .85; }
@@ -311,7 +317,7 @@
     background: var(--surface-2); border: 1px solid var(--line);
   }
   .route-card.ed .route-key { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
-  .route-card.ucr .route-key { background: var(--warn); border-color: var(--warn); color: var(--alert-ink); }
+  .route-card.ucr .route-key { background: var(--warn-fill); border-color: var(--warn-fill); color: var(--warn-ink); }
   .route-act { font-size: 1.12rem; font-weight: 600; margin: 9px 0 5px; letter-spacing: -0.01em; }
   .route-det { font-size: 0.92rem; color: var(--muted); }
   .leave-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; }
@@ -336,7 +342,7 @@
   .fb-btn.yes[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--good-ink); }
   .fb-btn.no[aria-pressed="true"] { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
   .fb-reason { font: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer; border-radius: 8px; min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; }
-  .fb-reason[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: var(--alert-ink); font-weight: 600; }
+  .fb-reason[aria-pressed="true"] { background: var(--warn-fill); border-color: var(--warn-fill); color: var(--warn-ink); font-weight: 600; }
   .fb-done { font-size: 0.92rem; color: var(--muted); margin-top: 10px; }
   .closing-box { border: 2px solid var(--warn); background: var(--warn-soft); border-radius: var(--r); padding: 16px; margin-top: 16px; }
   .closing-title { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
@@ -646,7 +652,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "0.8";
+  var VERSION = "1.1";
   var VERSION_DATE = "31 Dec 2026";
   var REVIEW_DUE = "31 Mar 2027";
   var AUTHOR = "Nathan Weedon, Paramedic";
@@ -1172,6 +1178,11 @@
       out.drivers.push({ f: "Social or family concern", d: "Carer or family struggling, behaviour or decline at home", a: actionFor("social") || "GP notification and support contacts" });
     }
 
+    if (val("hours") === "out") {
+      var viaHub = { "UCR": 1, "UCR / Social": 1, "District nurse": 1 };
+      out.routes.forEach(function (r) { if (viaHub[r.p]) r.p = r.p + " via 111 *5"; });
+    }
+
     var PURPOSE = {
       painad: "analgesia", pain: "analgesia", infection: "suspected infection",
       nutrition: "nutrition and carer review", constipation: "bowel management",
@@ -1183,7 +1194,9 @@
       return a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
     }
     function labelFor(n) {
-      return n === "GP notify" ? "GP notification"
+      var via = "";
+      if (/ via 111 \*5$/.test(n)) { via = " via 111*5"; n = n.replace(/ via 111 \*5$/, ""); }
+      return (n === "GP notify" ? "GP notification"
         : n === "District nurse" ? "DN referral"
         : /^UCR/.test(n) ? "UCR referral"
         : /111/.test(n) ? "111*5 referral"
@@ -1191,9 +1204,13 @@
         : n === "Advice" ? "Clinical support call"
         : n === "Worsening advice" ? "Worsening advice"
         : n === "Rescore" ? "Rescore PAINAD after analgesia"
-        : n === "Own GP / EoL" ? "Own GP or palliative team" : n;
+        : n === "Own GP / EoL" ? "Own GP or palliative team" : n) + via;
     }
+
+    /* these are actions, not services being asked to do something */
+    var NO_PURPOSE = ["Convey", "Clinical support call", "Rescore PAINAD after analgesia", "Worsening advice", "Discharge", "Check", "Support"];
     function purposeFor(r) {
+      if (NO_PURPOSE.indexOf(labelFor(r.p)) > -1) return null;
       if (r.purpose) return r.purpose;
       if (r.src === "cognition") return t4d >= 4 ? "possible delirium" : "cognitive review";
       return PURPOSE[r.src] || null;
@@ -1238,10 +1255,6 @@
       out.reason = "Driven by " + listJoin(why) + ".";
     }
 
-    if (val("hours") === "out") {
-      var viaHub = { "UCR": 1, "UCR / Social": 1, "District nurse": 1 };
-      out.routes.forEach(function (r) { if (viaHub[r.p]) r.p = r.p + " via 111 *5"; });
-    }
     if (out.cls === "high") {
       var keep = [], alt = [];
       out.routes.forEach(function (r) {
