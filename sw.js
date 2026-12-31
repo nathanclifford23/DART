@@ -1,5 +1,7 @@
-/* DART service worker — makes the tool work with no signal once it has been opened. */
-const CACHE = "dart-v3";
+/* DART service worker.
+   Page HTML: network first, so a new upload shows up straight away when there is signal.
+   Everything else: cache first, so the tool still runs with no signal. */
+const CACHE = "dart-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -21,18 +23,35 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+function isPage(req) {
+  return req.mode === "navigate" ||
+    (req.headers.get("accept") || "").includes("text/html");
+}
+
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+
+  if (isPage(e.request)) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("./index.html", copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((hit) => {
       if (hit) return hit;
-      return fetch(e.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match("./index.html"));
+      return fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+        return res;
+      });
     })
   );
 });
