@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DART — Dementia Assessment &amp; Response Tool</title>
+<meta name="description" content="Pre-hospital decision support for people living with dementia.">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="theme-color" content="#1E0B30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DART">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png" sizes="512x512">
+<style>
+  :root {
+    color-scheme: light;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html, body { margin: 0; }
+  body { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  /* Layout: one scrolling column under a sticky score bar, with a fixed action bar at the foot for thumb reach on a tablet held two-handed. */
+  :root {
+    --bg: #F5F3F8;
+    --surface: #FFFFFF;
+    --surface-2: #ECE7F3;
+    --fg: #1A1322;
+    --muted: #5F5670;
+    --line: #DAD2E5;
+    --accent: #6B21C4;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #ECE1FA;
+    --warn: #A94709;
+    --warn-soft: #FCE7D6;
+    --alert: #A6102E;
+    --alert-ink: #FFFFFF;
+    --alert-soft: #FADDE3;
+    --brand-deep: #1E0B30;
+    --brand-orange: #F26A1B;
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --r: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #110C18;
+      --surface: #1A1423;
+      --surface-2: #251D30;
+      --fg: #ECE6F3;
+      --muted: #9A90A9;
+      --line: #332942;
+      --accent: #B47CF5;
+      --accent-ink: #160824;
+      --accent-soft: #2B1544;
+      --warn: #F08A3C;
+      --warn-soft: #3A2210;
+      --alert: #F4738E;
+      --alert-ink: #220610;
+      --alert-soft: #3C101E;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #110C18;
+    --surface: #1A1423;
+    --surface-2: #251D30;
+    --fg: #ECE6F3;
+    --muted: #9A90A9;
+    --line: #332942;
+    --accent: #B47CF5;
+    --accent-ink: #160824;
+    --accent-soft: #2B1544;
+    --warn: #F08A3C;
+    --warn-soft: #3A2210;
+    --alert: #F4738E;
+    --alert-ink: #220610;
+    --alert-soft: #3C101E;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  * { box-sizing: border-box; }
+  h1, h2, h3 { text-wrap: balance; margin: 0; }
+  p { margin: 0; }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    background: var(--surface);
+  }
+
+  /* ---- sticky score bar ---- */
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar-in {
+    max-width: 880px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .bar-title { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); min-width: 0; flex: 1; }
+  .bar-title strong { display: block; color: var(--fg); font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
+  .tally { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip {
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 3px 10px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .chip span { color: var(--muted); font-weight: 500; }
+  .chip.red { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
+  .chip.red span { color: inherit; opacity: .8; }
+  .progress { height: 3px; background: var(--surface-2); }
+  .progress i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s ease; }
+
+  /* ---- page shell ---- */
+  main {
+    max-width: 880px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 136px;
+  }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .eyebrow.red { color: var(--alert); }
+  .screen-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+  .screen-head h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.015em; }
+  .screen-head p { color: var(--muted); font-size: 0.95rem; }
+  .sub { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
+
+  /* ---- question cards ---- */
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 14px; overflow: hidden; }
+  .q-head { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .q-num { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .q-title { font-size: 1.05rem; font-weight: 600; }
+  .q-hint { font-size: 0.88rem; color: var(--muted); }
+  .opts { display: flex; flex-direction: column; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    min-height: 56px; padding: 12px 16px;
+    border: 0; border-top: 1px solid var(--line);
+    background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer;
+  }
+  .opts .opt:first-child { border-top: 0; }
+  .opt:hover { background: var(--surface-2); }
+  .opt:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .dot { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
+  .dot::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: transparent; }
+  .opt-text { flex: 1; min-width: 0; font-size: 0.95rem; }
+  .opt-pts { flex: none; font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .opt[aria-pressed="true"] { background: var(--accent-soft); }
+  .opt[aria-pressed="true"] .dot { border-color: var(--accent); }
+  .opt[aria-pressed="true"] .dot::after { background: var(--accent); }
+  .opt[aria-pressed="true"] .opt-text { font-weight: 600; }
+  .opt[aria-pressed="true"] .opt-pts { color: var(--accent); }
+
+  /* ---- checklists ---- */
+  .check {
+    display: flex; align-items: flex-start; gap: 12px;
+    min-height: 60px; padding: 13px 16px;
+    border: 0; border-top: 1px solid var(--line);
+    background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer;
+  }
+  .check:first-of-type { border-top: 0; }
+  .check:hover { background: var(--surface-2); }
+  .check:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .box { flex: none; width: 24px; height: 24px; margin-top: 2px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; }
+  .box svg { width: 15px; height: 15px; opacity: 0; stroke: var(--accent-ink); }
+  .check[aria-pressed="true"] { background: var(--warn-soft); }
+  .check[aria-pressed="true"] .box { border-color: var(--warn); background: var(--warn); }
+  .check[aria-pressed="true"] .box svg { opacity: 1; }
+  .check.red[aria-pressed="true"] { background: var(--alert-soft); }
+  .check.red[aria-pressed="true"] .box { border-color: var(--alert); background: var(--alert); }
+  .letter { flex: none; width: 26px; font-family: var(--font-mono); font-weight: 600; font-size: 1.05rem; color: var(--accent); }
+  .check-body { flex: 1; min-width: 0; }
+  .check-body b { display: block; font-size: 0.98rem; font-weight: 600; }
+  .check-body span { display: block; font-size: 0.86rem; color: var(--muted); }
+
+  /* ---- fixed action bar ---- */
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .actions-in {
+    max-width: 880px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 12px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  button.btn { font: inherit; font-weight: 600; cursor: pointer; border-radius: var(--r); min-height: 52px; padding: 9px 20px; line-height: 1.25; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); }
+  button.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); flex: 1; }
+  button.primary.danger { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
+  button.primary:disabled { opacity: .45; cursor: not-allowed; }
+  .step-note { font-size: 0.8rem; color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* ---- welcome ---- */
+  .hero {
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 32px);
+    padding-bottom: 26px;
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-in {
+    max-width: 880px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .hero h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; margin-top: 8px; line-height: 1.15; }
+  .hero .expand { font-size: 1.05rem; font-weight: 500; margin-top: 6px; }
+  .hero p.lede { color: var(--muted); font-size: 1rem; margin-top: 10px; max-width: 50ch; }
+  .note { border-left: 3px solid var(--warn); background: var(--warn-soft); border-radius: 0 var(--r) var(--r) 0; padding: 12px 14px; font-size: 0.9rem; margin: 16px 0; }
+  .note.red { border-left-color: var(--alert); background: var(--alert-soft); }
+  .note b { display: block; margin-bottom: 3px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin: 16px 0; }
+  .field label { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .field input, .field textarea {
+    font: inherit; color: var(--fg); background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--r);
+    padding: 13px 14px; min-height: 52px; width: 100%;
+  }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; }
+  .field small { color: var(--muted); font-size: 0.8rem; }
+
+  /* ---- results ---- */
+  .result { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; margin-bottom: 14px; }
+  .result-top { display: flex; align-items: baseline; gap: 14px; padding: 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .score { font-family: var(--font-mono); font-size: 2.6rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  .score small { font-size: 1rem; color: var(--muted); font-weight: 500; }
+  .result-top h3 { font-size: 1.05rem; flex: 1; min-width: 0; }
+  .band { padding: 13px 16px; font-size: 0.95rem; }
+  .band.ok { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+  .band.mid { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+  .band.high { background: var(--alert-soft); border-left: 4px solid var(--alert); }
+  .breakdown { padding: 4px 16px 14px; }
+  .brow { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
+  .brow:first-child { border-top: 0; }
+  .brow span:first-child { color: var(--muted); min-width: 0; }
+  .brow span:last-child { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+  .flags { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; }
+  .flag { background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 999px; padding: 5px 13px; font-size: 0.88rem; font-weight: 600; }
+  .flag.red { background: var(--alert-soft); border-color: var(--alert); }
+
+  /* ---- disposition ---- */
+  .dispo { border: 2px solid var(--accent); border-radius: var(--r); overflow: hidden; margin-bottom: 16px; background: var(--surface); }
+  .dispo.high { border-color: var(--alert); }
+  .dispo.mid { border-color: var(--warn); }
+  .dispo-head { padding: 16px; background: var(--accent); color: var(--accent-ink); }
+  .dispo.high .dispo-head { background: var(--alert); color: var(--alert-ink); }
+  .dispo.mid .dispo-head { background: var(--warn); color: var(--alert-ink); }
+  .dispo-head .tag { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: .85; }
+  .dispo-head h3 { font-size: 1.35rem; font-weight: 600; margin-top: 4px; letter-spacing: -0.01em; }
+  .dispo-body { padding: 14px 16px; font-size: 0.95rem; }
+  .route-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 6px solid var(--accent); border-radius: var(--r);
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .route-card.ed { border-left-color: var(--alert); }
+  .route-card.ucr { border-left-color: var(--accent); }
+  .route-card.conditional { border-style: dashed; border-left-style: solid; background: transparent; }
+  .route-cond { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .route-key {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 5px;
+    background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .route-card.ed .route-key { background: var(--alert); border-color: var(--alert); color: var(--alert-ink); }
+  .route-card.ucr .route-key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .route-act { font-size: 1.12rem; font-weight: 600; margin: 9px 0 5px; letter-spacing: -0.01em; }
+  .route-det { font-size: 0.92rem; color: var(--muted); }
+  .leave-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; }
+  .legal-box { background: var(--alert-soft); border: 1px solid var(--alert); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; font-size: 0.92rem; }
+  .alt-intro { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+  .closing-box { border: 2px solid var(--warn); background: var(--warn-soft); border-radius: var(--r); padding: 16px; margin-top: 16px; }
+  .closing-title { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .closing-text { font-size: 0.93rem; }
+  ul.plain { margin: 0; padding-left: 20px; font-size: 0.92rem; }
+  ul.plain li { margin: 5px 0; }
+
+  .handover {
+    font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.65;
+    white-space: pre-wrap; word-break: break-word;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 14px; margin-top: 10px; user-select: text;
+  }
+  .foot { color: var(--muted); font-size: 0.8rem; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .foot p + p { margin-top: 6px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .draft-banner {
+    background: var(--warn); color: var(--alert-ink);
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    text-align: center; line-height: 1.35;
+    padding-block: 7px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* ---- home ---- */
+  .home {
+    padding-top: 40px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
+    background: radial-gradient(120% 90% at 50% 0%, #34134F 0%, var(--brand-deep) 60%, #120620 100%);
+    min-height: 100vh;
+    min-height: calc(100svh - env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+  }
+  .home-in {
+    max-width: 620px; margin: 0 auto; width: 100%;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px;
+  }
+  .home-in img.logo { width: 100%; max-width: 440px; height: auto; display: block; }
+  button.start {
+    font: inherit; font-weight: 600; font-size: 1.1rem; cursor: pointer;
+    background: var(--brand-orange); color: #1B0A02;
+    border: 0; border-radius: 12px;
+    min-height: 60px; padding: 10px 44px; width: 100%; max-width: 360px;
+    line-height: 1.25;
+  }
+  button.start:hover { filter: brightness(1.07); }
+  button.start:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+  .home-note { color: #BFAFD2; font-size: 0.86rem; max-width: 42ch; }
+  .home-note b { color: #E6DCF0; display: block; margin-bottom: 4px; font-weight: 600; }
+</style>
+
+<!-- DRAFT BANNER — delete this one line when DART is signed off -->
+<div class="draft-banner">Draft — in testing, not approved for clinical use</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <div class="bar-title"><span id="barStep">Step</span><strong id="barName">—</strong></div>
+    <div class="tally">
+      <div class="chip red" id="chipRed" hidden><span>Red flags</span> 0</div>
+      <div class="chip" id="chip4at"><span>4AT</span> 0</div>
+      <div class="chip" id="chipPain"><span>PAINAD</span> 0</div>
+    </div>
+  </div>
+  <div class="progress"><i id="progress"></i></div>
+</div>
+
+<!-- ============ HOME ============ -->
+<section id="s-home">
+  <div class="home">
+    <div class="home-in">
+      <img class="logo" src="dart-logo.png" alt="DART — Dementia Assessment and Response Tool. Pre-hospital decision support for people living with dementia.">
+      <button class="start" id="startBtn" type="button">Start assessment</button>
+      <p class="home-note"><b>Decision support, not a diagnosis</b>Rule out a time-critical presentation first. Follow your local clinical guidance and escalate on concern, whatever the scores say.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WELCOME ============ -->
+<section id="s-welcome" hidden>
+  <div class="hero">
+    <div class="hero-in">
+      <div class="eyebrow">Prehospital · at scene</div>
+      <h1>Before you begin</h1>
+      <p class="lede">Pre-hospital support to assess cognition, pain and reversible causes, helping clinicians make best interest decisions for patients living with dementia.</p>
+    </div>
+  </div>
+  <main>
+    <div class="note red">
+      <b>This is a non-conveyance pathway</b>
+      It should only be used once a time-critical presentation or local policy conveyance has been excluded. Take a full set of observations and a full assessment before you go any further.
+    </div>
+
+    <div class="sub">Time-critical features — tap any that are present</div>
+    <div class="q"><div id="qred"></div></div>
+
+    <div id="redBanner" hidden></div>
+
+    <div class="q" style="margin-top:14px">
+      <button type="button" class="check" id="obsBtn" aria-pressed="false">
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 L6.3 12 L13 4.5"/></svg></span>
+        <span class="check-body"><b>Full observations taken and the list above considered</b><span>Required before the assessment opens.</span></span>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="ref">Case reference</label>
+      <input id="ref" type="text" inputmode="text" autocomplete="off" placeholder="e.g. CAD 2214 or crew call sign">
+      <small>Optional. Use a job number, not a name — nothing here is saved or sent anywhere.</small>
+    </div>
+  </main>
+</section>
+
+<!-- ============ 4AT ============ -->
+<section id="s-4at" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Assessment 1 of 4</div>
+    <h2>4AT delirium screen</h2>
+    <p>Score every item. If the patient is too unwell or drowsy to test, that counts as untestable and still scores.</p>
+  </div>
+  <div id="q4at"></div>
+</main></section>
+
+<!-- ============ PAINAD ============ -->
+<section id="s-painad" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Assessment 2 of 4</div>
+    <h2>PAINAD pain observation</h2>
+    <p>Watch the patient for a few minutes, ideally during movement or transfer. Score what you see, not what you are told.</p>
+  </div>
+  <div id="qpain"></div>
+</main></section>
+
+<!-- ============ PINCH ME ============ -->
+<section id="s-pinchme" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Assessment 3 of 4</div>
+    <h2>PINCH ME — reversible causes</h2>
+    <p>Tap anything you suspect or cannot exclude at scene. Each one is a treatable driver of acute confusion, and each one shapes the referral.</p>
+  </div>
+  <div class="note" id="painAuto" hidden></div>
+  <div class="q"><div id="qpinch"></div></div>
+  <div class="field">
+    <label for="notes">Scene notes</label>
+    <textarea id="notes" rows="4" placeholder="Baseline from family or carer, medication changes, recent falls, catheter, usual mobility…"></textarea>
+  </div>
+</main></section>
+
+<!-- ============ CONTEXT ============ -->
+<section id="s-context" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Assessment 4 of 4</div>
+    <h2>Referral context</h2>
+    <p>These five answers decide which community route is actually open to you.</p>
+  </div>
+  <div id="qctx"></div>
+</main></section>
+
+<!-- ============ RESULTS ============ -->
+<section id="s-results" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Outcome</div>
+    <h2 id="resTitle">Recommended disposition</h2>
+    <p id="resRef"></p>
+  </div>
+  <div id="dispoBox"></div>
+
+  <div class="sub">Assessment detail</div>
+  <div id="resBody"></div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+    <button class="btn" id="copyBtn" type="button">Copy for paperwork</button>
+    <button class="btn" id="resetBtn" type="button">New assessment</button>
+  </div>
+  <div class="handover" id="handover"></div>
+
+  <div class="foot">
+    <p>4AT: MacLullich et al., free for use in clinical practice (4AT.com). PAINAD: Warden, Hurley &amp; Volicer, 2003.</p>
+    <p>Decision support only. The referral suggestion reflects general UK community pathways — your local UCR criteria, operating hours and single point of access take precedence, as does your clinical judgement. Escalate on concern regardless of score.</p>
+  </div>
+</main></section>
+
+<div class="actions" id="actions">
+  <div class="actions-in">
+    <button class="btn" id="backBtn" type="button">Back</button>
+    <button class="btn primary" id="nextBtn" type="button">Start assessment</button>
+    <div class="step-note" id="stepNote"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STEPS = ["home", "welcome", "4at", "painad", "pinchme", "context", "results"];
+  var LABEL = {
+    home: "DART", welcome: "Time-critical gate", "4at": "4AT delirium screen", painad: "PAINAD pain scale",
+    pinchme: "PINCH ME causes", context: "Referral context", results: "Outcome"
+  };
+  var SHORT = {
+    home: "Home", welcome: "Red flags", "4at": "4AT", painad: "PAINAD",
+    pinchme: "PINCH ME", context: "Context", results: "Outcome"
+  };
+  var step = 0;
+
+  /* ---------- content ---------- */
+
+  var RED = [
+    { id: "glucose", name: "Blood glucose outside 4–9 mmol/L", hint: "The commonest reversible cause of acute confusion. Treat and rescore. In a known diabetic, judge it against their normal — a stable reading above 9 may be usual for them." },
+    { id: "hypoxia", name: "SpO2 below target, or respiratory distress", hint: "New oxygen requirement, respiratory rate under 12 or over 24." },
+    { id: "sepsis", name: "NEWS2 of 5 or more, or 3 in any single parameter", hint: "Or any sepsis concern — rigors, mottling, new drop in urine output." },
+    { id: "neuro", name: "New focal neurology, or FAST positive", hint: "New weakness, speech change, visual loss, unequal pupils." },
+    { id: "gcs", name: "GCS 14 or less, or a fall from their baseline", hint: "Includes a seizure, or failure to return to baseline after one." },
+    { id: "head", name: "Head injury, particularly on anticoagulation", hint: "Any fall with head strike on a DOAC or warfarin." },
+    { id: "cardio", name: "Chest pain, new arrhythmia, or haemodynamic compromise", hint: "Systolic under 90, or a sustained drop from their normal." },
+    { id: "abdo", name: "Acute abdomen, GI bleed, or urinary retention", hint: "Rigid abdomen, melaena, haematemesis, painful distended bladder." },
+    { id: "trauma", name: "Suspected fracture or significant injury", hint: "Shortened and rotated leg, new inability to weight bear, major bruising." },
+    { id: "temp", name: "Temperature under 35°C, or 38.5°C and above", hint: "Hypothermia in a frail patient is easily missed and easily fatal." },
+    { id: "tox", name: "Overdose, poisoning, or suspected withdrawal", hint: "Alcohol and benzodiazepine withdrawal can kill. Delirium tremens is time-critical." },
+    { id: "safeguard", name: "Immediate safeguarding or safety risk at scene", hint: "Any reason the patient cannot be left safely." }
+  ];
+
+  var FOURAT = [
+    { id: "alert", title: "Alertness", hint: "Includes altered or agitated states. Observe, then speak and ask the patient to state their name and address.",
+      opts: [
+        { t: "Normal — fully alert and not agitated throughout", p: 0 },
+        { t: "Mild sleepiness for under 10 seconds after waking, then normal", p: 0 },
+        { t: "Clearly abnormal — drowsy, hard to rouse, or agitated and hyper-alert", p: 4 }
+      ] },
+    { id: "amt4", title: "AMT4", hint: "Ask for age, date of birth, this place (building or street), and the current year.",
+      opts: [
+        { t: "No mistakes", p: 0 },
+        { t: "One mistake", p: 1 },
+        { t: "Two or more mistakes, or untestable", p: 2 }
+      ] },
+    { id: "attn", title: "Attention", hint: "Ask the patient to say the months of the year backwards, starting at December. One prompt is allowed.",
+      opts: [
+        { t: "Reaches July or further — seven months or more correct", p: 0 },
+        { t: "Starts but gets fewer than seven, or refuses to start", p: 1 },
+        { t: "Untestable — too unwell, drowsy or inattentive to begin", p: 2 }
+      ] },
+    { id: "acute", title: "Acute change or fluctuating course", hint: "Change in alertness, cognition or other mental function over the last two weeks, still evident in the last 24 hours. Ask family, carers or care home staff.",
+      opts: [
+        { t: "No change — this is their usual baseline", p: 0 },
+        { t: "Yes — a definite change, or a course that comes and goes", p: 4 }
+      ] }
+  ];
+
+  var PAINAD = [
+    { id: "breath", title: "Breathing", hint: "Judged independently of any vocalisation.",
+      opts: [
+        { t: "Normal", p: 0 },
+        { t: "Occasional laboured breathing, or a short spell of hyperventilation", p: 1 },
+        { t: "Noisy laboured breathing, long hyperventilation, or Cheyne-Stokes", p: 2 }
+      ] },
+    { id: "vocal", title: "Negative vocalisation", hint: "",
+      opts: [
+        { t: "None", p: 0 },
+        { t: "Occasional moan or groan, or quiet speech with a disapproving tone", p: 1 },
+        { t: "Repeated troubled calling out, loud moaning or groaning, crying", p: 2 }
+      ] },
+    { id: "face", title: "Facial expression", hint: "",
+      opts: [
+        { t: "Smiling, or no expression", p: 0 },
+        { t: "Sad, frightened, or frowning", p: 1 },
+        { t: "Grimacing", p: 2 }
+      ] },
+    { id: "body", title: "Body language", hint: "",
+      opts: [
+        { t: "Relaxed", p: 0 },
+        { t: "Tense, fidgeting, or pacing in distress", p: 1 },
+        { t: "Rigid, fists clenched, knees drawn up, pushing away or striking out", p: 2 }
+      ] },
+    { id: "consol", title: "Consolability", hint: "",
+      opts: [
+        { t: "No need to console", p: 0 },
+        { t: "Distracted or reassured by voice or touch", p: 1 },
+        { t: "Cannot be consoled, distracted or reassured", p: 2 }
+      ] }
+  ];
+
+  var PINCH = [
+    { k: "P", id: "pain", name: "Pain", hint: "Untreated fracture, pressure damage, retention, dental or joint pain, PAINAD >0" },
+    { k: "I", id: "infection", name: "Infection", hint: "Chest, urine, skin, cellulitis. Check temperature and NEWS2." },
+    { k: "N", id: "nutrition", name: "Nutrition", hint: "Missed meals, poor intake, low glucose, alcohol or thiamine." },
+    { k: "C", id: "constipation", name: "Constipation", hint: "Days since bowels last opened. Ask about loading or impaction." },
+    { k: "H", id: "hydration", name: "Hydration", hint: "Dry mucosa, low output, postural drop, recent diuretics or vomiting." },
+    { k: "M", id: "medication", name: "Medication", hint: "New drug, dose change, missed doses, opioids, anticholinergics, withdrawal." },
+    { k: "E", id: "environment", name: "Environment", hint: "Unfamiliar place, poor light, no glasses or hearing aids, disturbed sleep." }
+  ];
+
+  var CONTEXT = [
+    { id: "hours", title: "Time of day", hint: "Decides whether the GP route is the surgery or the out-of-hours service.",
+      opts: [
+        { t: "In hours — the patient's own surgery is open", v: "in" },
+        { t: "Out of hours — evening, night, weekend or bank holiday", v: "out" }
+      ] },
+    { id: "eol", title: "Is the patient known to be at the end of life?", hint: "The one exception that lets you contact the patient's own GP or palliative team directly. Check for an EPaCCS record, ReSPECT form, DNACPR or a community palliative care plan.",
+      opts: [
+        { t: "Yes — palliative or end-of-life care plan in place", v: "yes" },
+        { t: "No", v: "no" },
+        { t: "Unknown — no plan found and nobody can confirm", v: "unknown" }
+      ] },
+    { id: "support", title: "Support for the next 24 hours", hint: "Who can actually be with this patient, or check on them, today.",
+      opts: [
+        { t: "Staff on site 24 hours — nursing or residential home", v: "onsite" },
+        { t: "Formal care package with visiting carers", v: "package" },
+        { t: "Family, friend or neighbour able to stay or check in", v: "informal" },
+        { t: "Lives alone with no care and nobody able to check", v: "none" }
+      ] },
+    { id: "remain", title: "Is it safe and agreed for the patient to stay at scene?", hint: "Include capacity, or a best-interests decision taken with family, carers and any advance care plan or ReSPECT form.",
+      opts: [
+        { t: "Yes — safe, and the patient or a best-interests decision agrees", v: "yes" },
+        { t: "Unsure — would want a second opinion first", v: "unsure" },
+        { t: "No — unsafe, or the patient wants to go to hospital", v: "no" }
+      ] },
+    { id: "ucr", title: "Is Urgent Community Response reachable now?", hint: "Two-hour response, referred through your local single point of access.",
+      opts: [
+        { t: "Yes — available and within its operating hours", v: "yes" },
+        { t: "No — closed, or not commissioned here", v: "no" },
+        { t: "Unknown — would need to ring and check", v: "unknown" }
+      ] }
+  ];
+
+  var state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, ctx: {} };
+
+  function el(id) { return document.getElementById(id); }
+  function tick() {
+    return '<span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 L6.3 12 L13 4.5"/></svg></span>';
+  }
+
+  /* ---------- builders ---------- */
+
+  function buildScale(list, host, store, scored) {
+    host.innerHTML = "";
+    list.forEach(function (q, i) {
+      var card = document.createElement("div");
+      card.className = "q";
+      var head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML = '<div class="q-num">Item ' + (i + 1) + ' of ' + list.length + '</div><div class="q-title"></div>' + (q.hint ? '<div class="q-hint"></div>' : "");
+      head.querySelector(".q-title").textContent = q.title;
+      if (q.hint) head.querySelector(".q-hint").textContent = q.hint;
+      card.appendChild(head);
+
+      var opts = document.createElement("div");
+      opts.className = "opts";
+      q.opts.forEach(function (o) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.setAttribute("aria-pressed", "false");
+        b.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="opt-text"></span><span class="opt-pts"></span>';
+        b.querySelector(".opt-text").textContent = o.t;
+        b.querySelector(".opt-pts").textContent = scored ? o.p : "";
+        b.addEventListener("click", function () {
+          store[q.id] = { label: o.t, points: o.p || 0, value: o.v };
+          Array.prototype.forEach.call(opts.children, function (c) { c.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          refresh();
+        });
+        if (store[q.id] && store[q.id].label === o.t) b.setAttribute("aria-pressed", "true");
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+      host.appendChild(card);
+    });
+  }
+
+  function buildChecklist(list, host, store, red) {
+    host.innerHTML = "";
+    list.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "check" + (red ? " red" : "");
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("data-cid", c.id);
+      b.innerHTML = tick() + (c.k ? '<span class="letter" aria-hidden="true">' + c.k + '</span>' : "") +
+        '<span class="check-body"><b></b><span></span></span>';
+      b.querySelector("b").textContent = c.name;
+      b.querySelector(".check-body span").textContent = c.hint;
+      b.addEventListener("click", function () {
+        store[c.id] = !store[c.id];
+        b.setAttribute("aria-pressed", store[c.id] ? "true" : "false");
+        if (red) redBanner(); else { state.pinchTouched[c.id] = true; el("painAuto").hidden = true; }
+        refresh();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  /* ---------- scoring ---------- */
+
+  function total(store, list) { return list.reduce(function (s, q) { return s + (store[q.id] ? store[q.id].points : 0); }, 0); }
+  function answered(store, list) { return list.filter(function (q) { return store[q.id]; }).length; }
+  function picked(list, store) { return list.filter(function (c) { return store[c.id]; }); }
+  function redFlags() { return picked(RED, state.red); }
+  function flaggedCauses() { return picked(PINCH, state.pinch); }
+  function val(id) { return state.ctx[id] ? state.ctx[id].value : null; }
+
+  function band4at(n) {
+    if (n >= 4) return { cls: "high", text: "Possible delirium, with or without cognitive impairment. Delirium is an acute medical emergency — the cause has to be found and treated today." };
+    if (n >= 1) return { cls: "mid", text: "Possible cognitive impairment without delirium. Needs further assessment, but not necessarily today." };
+    return { cls: "ok", text: "Delirium or severe cognitive impairment unlikely on this screen. Delirium is still possible if item 4 could not be answered from a reliable informant." };
+  }
+  function bandPain(n) {
+    if (n >= 7) return { cls: "high", text: "Severe observed pain. Treat before moving the patient, then rescore after analgesia." };
+    if (n >= 4) return { cls: "mid", text: "Moderate observed pain. Analgesia is likely needed — untreated pain is a common cause of agitation in dementia." };
+    if (n >= 2) return { cls: "mid", text: "Mild observed pain. Consider simple analgesia and repositioning, then rescore." };
+    return { cls: "ok", text: "No significant observed pain at rest. Rescore during movement or transfer — pain often only shows then." };
+  }
+
+  /* ---------- referral engine ---------- */
+
+  function decideCore() {
+    var t4 = total(state.fourat, FOURAT);
+    var tp = total(state.painad, PAINAD);
+    var red = redFlags();
+    var flags = flaggedCauses();
+    var hours = val("hours") || "out";
+    var support = val("support");
+    var remain = val("remain");
+    var ucr = val("ucr");
+    var eol = val("eol") === "yes";
+    var urgentName = eol ? "Own GP / EoL" : "111 *5";
+    var urgentText = eol
+      ? "the patient's own GP or the local palliative care line — an end-of-life care plan is the exception that allows direct contact"
+      : "NHS 111 *5, the healthcare professional line, which routes to the surgery in hours or the out-of-hours service outside them — crews cannot ring the patient's own surgery direct";
+    var routineName = "GP notify";
+    var routineWhen = hours === "in" ? "for the surgery to action today" : "for the surgery to action on the next working day";
+
+    var out = { cls: "ok", tag: "", title: "", body: "", routes: [], safety: [] };
+
+    /* --- hard stops --- */
+    if (red.length) {
+      out.cls = "high";
+      out.tag = "Disposition";
+      out.title = "Convey or escalate — not a community referral";
+      out.body = "Time-critical features recorded at scene: " + red.map(function (r) { return r.name.toLowerCase(); }).join("; ") +
+        ". No community route is appropriate while these are present. The rest of this record still goes with the patient.";
+      out.routes.push({ p: "Convey", pill: "ed", a: "Convey, follow local policy", t: "Treat and transport, with a pre-alert if indicated. Escalate to a senior clinician if a non-conveyance decision is still being considered." });
+      return out;
+    }
+    if (remain === "no") {
+      out.cls = "high";
+      out.tag = "Disposition";
+      out.title = "Convey — staying at scene is not safe or not agreed";
+      out.body = "Capacity and consent, or a best-interests decision, close off the community routes here. Record what made it unsafe, or that the patient asked to be conveyed.";
+      out.routes.push({ p: "Convey", pill: "ed", a: "Convey for assessment", t: "Hand over the 4AT, PAINAD and PINCH ME findings so the department does not start from scratch." });
+      return out;
+    }
+    var unsure = (remain === "unsure");
+    var deliriumLikely = t4 >= 4;
+    var supported = support === "onsite" || support === "package" || support === "informal";
+
+    /* --- primary route --- */
+    if (deliriumLikely) {
+      if (!supported) {
+        out.cls = "high";
+        out.tag = "Disposition";
+        out.title = "Convey — possible delirium with no support at home";
+        out.body = "A 4AT of " + t4 + " suggests delirium, which needs same-day medical assessment and a cause. With nobody able to stay or check, there is no safe community option.";
+        out.routes.push({ p: "Convey", pill: "ed", a: "Convey for assessment", t: "The underlying cause has to be found today, and it cannot be found safely at this address." });
+      } else if (ucr === "yes") {
+        out.cls = "ok";
+        out.tag = "Disposition";
+        out.title = "Urgent Community Response — two-hour referral";
+        out.body = "A 4AT of " + t4 + " suggests delirium. With " + supportWord(support) + " in place and the patient safe to stay, UCR is the pathway designed for exactly this: a two-hour face-to-face response that can assess, treat and arrange same-day medical review without an admission.";
+        out.routes.push({ p: "UCR", pill: "ucr", a: "Refer to Urgent Community Response", t: "Through your local single point of access. Give the 4AT score, the acute change history and the PINCH ME flags — these are what they triage on." });
+        out.routes.push({ p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", so the delirium and its suspected cause are on the record." });
+        out.routes.push({ p: "Convey", pill: "ed", cond: "If UCR will not accept the referral", a: "Convey for assessment", t: "Delirium needs a cause found today. Without an accepted community referral, that happens in hospital." });
+      } else {
+        out.cls = "mid";
+        out.tag = "Disposition";
+        out.title = "Same-day medical review needed — confirm it, or convey";
+        out.body = "A 4AT of " + t4 + " suggests delirium and UCR is " + (ucr === "no" ? "not available here" : "unconfirmed") + ". The patient needs a clinician who can find the cause today. Only leave them at scene if a named service has accepted the referral within a few hours.";
+        out.routes.push({ p: urgentName, a: "Request an urgent same-day assessment", t: "Through " + urgentText + ". Record the service, the name of whoever accepted it and the time." });
+        out.routes.push({ p: "Convey", pill: "ed", cond: "If no same-day review can be confirmed", a: "Convey for assessment", t: "Unassessed delirium left at home is the risk you are carrying." });
+      }
+    } else if (t4 >= 1) {
+      out.cls = "ok";
+      out.tag = "Disposition";
+      out.title = "GP notification — cognitive impairment without delirium";
+      out.body = "A 4AT of " + t4 + " suggests cognitive impairment but no acute change. This does not need an emergency department, a two-hour response or the 111 professional line. It needs the GP who knows this patient to review cognition and consider a memory assessment referral.";
+      out.routes.push({ p: routineName, a: "Send a GP notification", t: "Through your ePCR " + routineWhen + ", asking for a cognitive review and consideration of a memory assessment service referral." });
+    } else {
+      out.cls = "ok";
+      out.tag = "Disposition";
+      out.title = "No cognitive referral indicated on these scores";
+      out.body = "A 4AT of 0 makes delirium and severe cognitive impairment unlikely. Route any referral on the physical findings below rather than on cognition. If item 4 came from an unreliable informant, treat that score with caution.";
+    }
+
+    /* --- overlays --- */
+    if (tp >= 4 && tp < 7) {
+      out.routes.push({ p: urgentName, a: "Give analgesia now, then rescore", t: "PAINAD " + tp + "/10. If a prescription is needed, route it through " + urgentText + "." });
+    }
+    flags.forEach(function (c) {
+      if (c.id === "pain") out.routes.push({ p: urgentName, a: "Arrange ongoing analgesia", t: "Treat at scene and route a prescription through " + urgentText + ". Review pressure areas and check for a hidden fracture." });
+      if (c.id === "infection") out.routes.push(ucr === "yes"
+        ? { p: "UCR", pill: "ucr", a: "Refer for same-day assessment", t: "Antibiotics need a prescriber today, and UCR can assess and in many areas prescribe. Reassess NEWS2 before you leave." }
+        : { p: urgentName, a: "Request a same-day review", t: "Antibiotics need a prescriber today. Route through " + urgentText + ". Reassess NEWS2 before you leave." });
+      if (c.id === "nutrition") out.routes.push({ p: "UCR / Social", a: "Refer for a carer and nutrition review", t: "Flag poor intake to social care through your local single point of access." });
+      if (c.id === "constipation") out.routes.push({ p: "District nurse", a: "Refer to the district nursing team", t: "For bowel management. Suspected impaction, obstruction or overflow is a conveyance, not a referral." });
+      if (c.id === "hydration") out.routes.push(ucr === "yes"
+        ? { p: "UCR", pill: "ucr", a: "Refer for a hydration review", t: "UCR can arrange bloods or subcutaneous fluids in many areas. Clinical dehydration with compromise is a conveyance." }
+        : { p: urgentName, a: "Request a hydration review", t: "Route through " + urgentText + ". Clinical dehydration with compromise is a conveyance." });
+      if (c.id === "medication") out.routes.push({ p: routineName, a: "Request a medication review", t: "New drugs, anticholinergics and missed doses are frequent culprits. Suspected alcohol or benzodiazepine withdrawal is time-critical, not a referral." });
+      if (c.id === "environment") out.routes.push({ p: "UCR / Social", a: "Refer for carer or equipment support", t: "Restore glasses, hearing aids, lighting and routine before you leave." });
+    });
+
+    /* --- severe pain overrides a community route --- */
+    if (tp >= 7 && out.cls !== "high") {
+      var wouldHaveBeen = out.title;
+      out.cls = "high";
+      out.title = "Convey — severe observed pain with no clear explanation";
+      out.body = "PAINAD " + tp + "/10 in a patient who cannot tell you where it hurts. Pain at this level points to a hidden injury, an acute abdomen or pressure damage, and is not safe to leave in the community until a cause is found.";
+      out.routes.unshift({ p: "Convey", pill: "ed", a: "Convey after analgesia", t: "Re-examine for a hidden fracture, retention, pressure damage and an acute abdomen before you move the patient." });
+      out.routes.push({ p: "Rescore", cond: "If the pain has an obvious cause you have treated", a: "Rescore PAINAD after analgesia", t: "A score settling below 4 reopens the community routes. Without the pain, this patient's route would have been — " + wouldHaveBeen + "." });
+    }
+
+    /* --- unresolved doubt about staying at scene --- */
+    if (unsure) {
+      if (out.cls !== "high") out.cls = "mid";
+      out.body += " You have answered that you are unsure whether the patient can safely stay, so treat everything below as provisional until that is resolved.";
+      out.routes.unshift({ p: "Advice", a: "Ring clinical support before you decide", t: "Take these scores to your support desk or a senior clinician. Record the name, the time and the advice given. This option is only required for a non registrant crew." });
+      out.routes.push({ p: "Convey", pill: "ed", cond: "If the doubt stands, or you cannot reach them", a: "Convey for assessment", t: "An unresolved question about safety at scene defaults to conveyance." });
+    }
+
+    /* --- safety net --- */
+    if (out.cls !== "high") {
+      out.safety = [
+        "Record the capacity assessment, or the best-interests decision and who was involved in it.",
+        "Confirm the referral has been accepted — note the service, the name of the person you spoke to, and the time.",
+        "Leave written worsening advice with the patient and whoever is with them, and be explicit about ringing 999.",
+        "Raise a safeguarding referral if there is any concern about neglect, self-neglect or risk at this address.",
+        "Ask about an advance care plan, ReSPECT form or DNACPR, and record what it says."
+      ];
+    }
+    return out;
+  }
+
+  var MCA = [
+    "An adult with capacity may refuse conveyance, even when the decision looks unwise. Record the capacity assessment, what you explained and the risks you set out.",
+    "Family, friends and care staff have no legal power to refuse treatment or conveyance for an adult. Their view is evidence of the patient's wishes and beliefs — it is not a decision.",
+    "Only a Lasting Power of Attorney for Health and Welfare, registered with the Office of the Public Guardian, can refuse on the patient's behalf. Ask to see the document, and check it covers life-sustaining treatment if that is what is being refused.",
+    "An LPA for Property and Financial Affairs carries no authority over health decisions at all.",
+    "A valid and applicable Advance Decision to Refuse Treatment is legally binding. A ReSPECT form or DNACPR is not a refusal of conveyance.",
+    "Where the patient lacks capacity and nobody holds that authority, act in their best interests, take the least restrictive option, and record who you consulted.",
+    "If the decision is contested, or you are being obstructed by someone with no authority to refuse, escalate before you leave."
+  ];
+
+  function decide() {
+    var out = decideCore();
+    out.alt = [];
+    out.legal = [];
+    out.closing = null;
+    if (val("hours") === "out") {
+      var viaHub = { "UCR": 1, "UCR / Social": 1, "District nurse": 1 };
+      out.routes.forEach(function (r) { if (viaHub[r.p]) r.p = r.p + " via 111 *5"; });
+    }
+    if (out.cls === "high") {
+      var keep = [], alt = [];
+      out.routes.forEach(function (r) {
+        if (r.pill === "ed" || r.p === "Advice" || r.p === "Rescore") keep.push(r); else alt.push(r);
+      });
+      out.routes = keep;
+      out.alt = alt;
+      out.legal = MCA;
+      out.safety = [];
+    } else {
+      out.closing = {
+        title: "If in doubt, convey",
+        text: "A non-conveyance pathway does not exclude conveyance. If taking this patient to hospital is in their best interests, convey — whatever this screen recommends. If you are unsure about any part of this decision, ring the Clinical Support Desk before you leave scene and record the advice, the name and the time."
+      };
+    }
+    return out;
+  }
+
+  function supportWord(s) {
+    if (s === "onsite") return "staff on site around the clock";
+    if (s === "package") return "a formal care package";
+    if (s === "informal") return "family or a neighbour able to check in";
+    return "no support";
+  }
+
+  /* ---------- UI state ---------- */
+
+  function redBanner() {
+    var red = redFlags();
+    var host = el("redBanner");
+    if (!red.length) { host.hidden = true; host.innerHTML = ""; return; }
+    host.hidden = false;
+    host.innerHTML = '<div class="note red"><b>Conveyance/Time-critical features recorded</b>This patient is not a candidate for community referral. Treat and convey, or escalate.</div>';
+  }
+
+  function refresh() {
+    var t4 = total(state.fourat, FOURAT);
+    var tp = total(state.painad, PAINAD);
+    var red = redFlags();
+    el("chip4at").innerHTML = '<span>4AT</span> ' + t4 + '/12';
+    el("chipPain").innerHTML = '<span>PAINAD</span> ' + tp + '/10';
+    el("chipRed").hidden = !red.length;
+    el("chipRed").innerHTML = '<span>Red flags</span> ' + red.length;
+
+    var name = STEPS[step];
+    el("bar").hidden = (name === "home" || name === "welcome");
+    el("barStep").textContent = "DART · Step " + step + " of " + (STEPS.length - 1);
+    el("barName").textContent = LABEL[name];
+    el("progress").style.width = ((step - 1) / (STEPS.length - 2) * 100) + "%";
+
+    var back = el("backBtn");
+    back.hidden = (step === 0);
+    if (step > 0) back.textContent = "Back: " + SHORT[STEPS[step - 1]];
+    back.style.flex = (name === "results") ? "1" : "none";
+    var next = el("nextBtn");
+    var note = el("stepNote");
+    note.textContent = "";
+    next.classList.remove("danger");
+
+    if (name === "welcome") {
+      next.textContent = red.length ? "Convey, follow local policy" : "Start assessment";
+      if (red.length) next.classList.add("danger");
+      next.disabled = !state.obs;
+      note.textContent = state.obs ? "" : "Obs";
+    } else if (name === "4at") {
+      var a = answered(state.fourat, FOURAT);
+      next.textContent = "Next: PAINAD";
+      next.disabled = a < FOURAT.length;
+      note.textContent = a + "/" + FOURAT.length;
+    } else if (name === "painad") {
+      var b = answered(state.painad, PAINAD);
+      next.textContent = "Next: PINCH ME";
+      next.disabled = b < PAINAD.length;
+      note.textContent = b + "/" + PAINAD.length;
+    } else if (name === "pinchme") {
+      next.textContent = "Next: referral context";
+      next.disabled = false;
+    } else if (name === "context") {
+      var c = answered(state.ctx, CONTEXT);
+      next.textContent = "See outcome";
+      next.disabled = c < CONTEXT.length;
+      note.textContent = c + "/" + CONTEXT.length;
+    }
+  }
+
+  function autoTickPain() {
+    var tp = total(state.painad, PAINAD);
+    var btn = document.querySelector('#qpinch [data-cid="pain"]');
+    var note = el("painAuto");
+    if (!state.pinchTouched.pain) {
+      state.pinch.pain = tp > 0;
+      if (btn) btn.setAttribute("aria-pressed", tp > 0 ? "true" : "false");
+      if (tp > 0) {
+        note.hidden = false;
+        note.innerHTML = '<b>Pain ticked for you</b>PAINAD scored ' + tp + '/10, so P is already flagged below. Untick it if you disagree.';
+        return;
+      }
+    }
+    note.hidden = true;
+  }
+
+  function show(i) {
+    step = i;
+    STEPS.forEach(function (s) { el("s-" + s).hidden = (STEPS[step] !== s); });
+    var last = STEPS[step] === "results";
+    el("actions").hidden = (STEPS[step] === "home");
+    el("nextBtn").hidden = last;
+    window.scrollTo(0, 0);
+    if (STEPS[step] === "pinchme") autoTickPain();
+    if (last) renderResults();
+    refresh();
+  }
+
+  /* ---------- results ---------- */
+
+  function renderResults() {
+    var t4 = total(state.fourat, FOURAT);
+    var tp = total(state.painad, PAINAD);
+    var b4 = band4at(t4), bp = bandPain(tp);
+    var flags = flaggedCauses(), red = redFlags();
+    var d = decide();
+    var ref = el("ref").value.trim();
+    el("resRef").textContent = ref ? "Case " + ref : "No case reference entered.";
+
+    var h = '<div class="dispo ' + d.cls + '"><div class="dispo-head"><div class="tag">' + d.tag + '</div><h3>' + esc(d.title) + '</h3></div>' +
+      '<div class="dispo-body">' + esc(d.body) + '</div></div>';
+
+    if (d.routes.length) {
+      h += '<div class="sub">What to do</div>';
+      d.routes.forEach(function (r) {
+        h += '<div class="route-card ' + (r.pill || "") + (r.cond ? " conditional" : "") + '">' +
+          (r.cond ? '<div class="route-cond">' + esc(r.cond) + '</div>' : "") +
+          '<span class="route-key">' + esc(r.p) + '</span>' +
+          '<div class="route-act">' + esc(r.a) + '</div>' +
+          '<div class="route-det">' + esc(r.t) + '</div></div>';
+      });
+    }
+    if (d.legal.length) {
+      h += '<div class="sub">Capacity and who can refuse</div><div class="legal-box"><ul class="plain">';
+      d.legal.forEach(function (x) { h += '<li>' + esc(x) + '</li>'; });
+      h += '</ul></div>';
+    }
+    if (d.alt.length) {
+      h += '<div class="sub">Only if conveyance is validly refused</div>' +
+        '<div class="alt-intro">Act on a refusal only from the patient with capacity, a registered health and welfare attorney, or a valid advance decision. If that is where you are, the options below become the fallback — and the refusal, who made it and on what authority all have to be recorded alongside them.</div>';
+      d.alt.forEach(function (r) {
+        h += '<div class="route-card conditional ' + (r.pill || "") + '">' +
+          (r.cond ? '<div class="route-cond">' + esc(r.cond) + '</div>' : "") +
+          '<span class="route-key">' + esc(r.p) + '</span>' +
+          '<div class="route-act">' + esc(r.a) + '</div>' +
+          '<div class="route-det">' + esc(r.t) + '</div></div>';
+      });
+    }
+    if (d.safety.length) {
+      h += '<div class="sub">Before you leave scene</div><div class="leave-box"><ul class="plain">';
+      d.safety.forEach(function (x) { h += '<li>' + esc(x) + '</li>'; });
+      h += '</ul></div>';
+    }
+    if (d.closing) {
+      h += '<div class="closing-box"><div class="closing-title">' + esc(d.closing.title) + '</div>' +
+        '<div class="closing-text">' + esc(d.closing.text) + '</div></div>';
+    }
+
+    el("dispoBox").innerHTML = h;
+
+    var html = "";
+    if (red.length) {
+      html += '<div class="result"><div class="result-top"><div class="score">' + red.length + '</div><h3>Time-critical features</h3></div><div class="flags">';
+      red.forEach(function (r) { html += '<span class="flag red">' + esc(r.name) + '</span>'; });
+      html += '</div></div>';
+    }
+
+    html += '<div class="result"><div class="result-top"><div class="score">' + t4 + '<small>/12</small></div><h3>4AT delirium screen</h3></div>' +
+      '<div class="band ' + b4.cls + '">' + b4.text + '</div><div class="breakdown">';
+    FOURAT.forEach(function (q) {
+      var a = state.fourat[q.id];
+      html += '<div class="brow"><span>' + q.title + '</span><span>' + (a ? a.points : "–") + '</span></div>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="result"><div class="result-top"><div class="score">' + tp + '<small>/10</small></div><h3>PAINAD observed pain</h3></div>' +
+      '<div class="band ' + bp.cls + '">' + bp.text + '</div><div class="breakdown">';
+    PAINAD.forEach(function (q) {
+      var a = state.painad[q.id];
+      html += '<div class="brow"><span>' + q.title + '</span><span>' + (a ? a.points : "–") + '</span></div>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="result"><div class="result-top"><div class="score">' + flags.length + '<small>/7</small></div><h3>PINCH ME causes flagged</h3></div>';
+    if (flags.length) {
+      html += '<div class="flags">';
+      flags.forEach(function (c) { html += '<span class="flag">' + c.k + " — " + c.name + '</span>'; });
+      html += '</div>';
+    } else {
+      html += '<div class="band ok">No reversible causes flagged at scene. If the confusion is new, keep looking — a cause is usually found.</div>';
+    }
+    html += '</div>';
+
+    el("resBody").innerHTML = html;
+    el("handover").textContent = buildHandover(t4, b4, tp, bp, flags, red, d, ref);
+  }
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function routeCode(p) {
+    var via = "";
+    if (/ via 111 \*5$/.test(p)) { via = " via 111*5"; p = p.replace(/ via 111 \*5$/, ""); }
+    var map = {
+      "111 *5": "111*5", "Own GP / EoL": "OWN GP", "GP notify": "GP",
+      "UCR": "UCR", "UCR / Social": "UCR", "District nurse": "DN",
+      "Convey": "CONVEY", "Advice": "ADVICE", "Rescore": "RESCORE"
+    };
+    return (map[p] || p.toUpperCase()) + via;
+  }
+
+  function routeLine(r) {
+    return routeCode(r.p) + " - " + (r.cond ? r.cond + " — " : "") + r.a + ". " + r.t;
+  }
+
+  function buildHandover(t4, b4, tp, bp, flags, red, d, ref) {
+    var L = [];
+    L.push("DEMENTIA ASSESSMENT//");
+
+    L.push("");
+    L.push("TIME-CRITICAL//");
+    L.push(red.length ? red.map(function (r) { return r.name; }).join("; ") : "none identified; full obs and assessment undertaken");
+
+    L.push("");
+    L.push("4AT//");
+    L.push(t4 + "/12");
+    FOURAT.forEach(function (q) {
+      var a = state.fourat[q.id];
+      L.push(q.title + ": " + (a ? a.points + " — " + a.label : "not scored"));
+    });
+
+    L.push("");
+    L.push("PAINAD//");
+    L.push(tp + "/10");
+    PAINAD.forEach(function (q) {
+      var a = state.painad[q.id];
+      L.push(q.title + ": " + (a ? a.points + " — " + a.label : "not scored"));
+    });
+
+    L.push("");
+    L.push("PINCH ME//");
+    L.push(flags.length ? flags.map(function (c) { return c.name; }).join(", ") : "none flagged");
+
+    var ctxWords = {
+      hours: { "in": "In hours", "out": "Out of hours" },
+      eol: { "yes": "End of life plan in place", "no": "Not end of life", "unknown": "End of life status unknown" },
+      support: { "onsite": "24h staff on site", "package": "Formal care package", "informal": "Family or neighbour checking in", "none": "No support at home" },
+      remain: { "yes": "Safe to stay", "unsure": "Safety unresolved", "no": "Not safe or not agreed" },
+      ucr: { "yes": "UCR available", "no": "UCR unavailable", "unknown": "UCR unconfirmed" }
+    };
+    var ctxBits = [];
+    CONTEXT.forEach(function (q) {
+      var a = state.ctx[q.id];
+      if (a && ctxWords[q.id] && ctxWords[q.id][a.value]) ctxBits.push(ctxWords[q.id][a.value]);
+    });
+    if (ctxBits.length) {
+      L.push("");
+      L.push("CONTEXT//");
+      L.push(ctxBits.join(" · "));
+    }
+
+    L.push("");
+    L.push("PLAN//");
+    L.push(d.title);
+    var lead = d.body;
+    if (d.routes.length) lead += " " + d.routes[0].a + ". " + d.routes[0].t;
+    L.push(lead);
+    d.routes.slice(1).forEach(function (r) {
+      L.push("");
+      L.push(routeLine(r));
+    });
+
+    if (d.legal.length) {
+      L.push("");
+      L.push("CAPACITY//");
+      d.legal.forEach(function (x) { L.push(x); });
+    }
+    if (d.alt.length) {
+      L.push("");
+      L.push("ONLY IF CONVEYANCE IS VALIDLY REFUSED//");
+      L.push("A refusal counts only from the patient with capacity, a registered health and welfare attorney, or a valid advance decision. Record the refusal, who made it and on what authority.");
+      d.alt.forEach(function (r) {
+        L.push("");
+        L.push(routeLine(r));
+      });
+    }
+
+    var n = el("notes").value.trim();
+    if (n) { L.push(""); L.push("NOTES//"); L.push(n); }
+    return L.join("\n");
+  }
+
+  /* ---------- wiring ---------- */
+
+  el("obsBtn").addEventListener("click", function () {
+    state.obs = !state.obs;
+    this.setAttribute("aria-pressed", state.obs ? "true" : "false");
+    refresh();
+  });
+  el("startBtn").addEventListener("click", function () { show(1); });
+  el("nextBtn").addEventListener("click", function () { if (step < STEPS.length - 1) show(step + 1); });
+  el("backBtn").addEventListener("click", function () { if (step > 0) show(step - 1); });
+
+  el("resetBtn").addEventListener("click", function () {
+    state = { red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, ctx: {} };
+    el("ref").value = "";
+    el("notes").value = "";
+    el("obsBtn").setAttribute("aria-pressed", "false");
+    boot();
+    redBanner();
+    show(0);
+  });
+
+  el("copyBtn").addEventListener("click", function () {
+    var btn = this;
+    var text = el("handover").textContent;
+    function done(m) { btn.textContent = m; setTimeout(function () { btn.textContent = "Copy for paperwork"; }, 2200); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done("Copied"); }, function () { selectText(); done("Selected — copy it"); });
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    selectText();
+    done("Selected — copy it");
+  });
+
+  function selectText() {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(el("handover"));
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+    } catch (e) { /* no selection available */ }
+  }
+
+  function boot() {
+    buildChecklist(RED, el("qred"), state.red, true);
+    buildScale(FOURAT, el("q4at"), state.fourat, true);
+    buildScale(PAINAD, el("qpain"), state.painad, true);
+    buildChecklist(PINCH, el("qpinch"), state.pinch, false);
+    var now = new Date();
+    var day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
+    var inHours = day >= 1 && day <= 5 && mins >= 480 && mins < 1110;
+    state.ctx.hours = { label: CONTEXT[0].opts[inHours ? 0 : 1].t, points: 0, value: inHours ? "in" : "out" };
+    buildScale(CONTEXT, el("qctx"), state.ctx, false);
+  }
+
+  boot();
+  show(0);
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () { /* offline support unavailable */ });
+    });
+  }
+</script>
+</body>
+</html>
