@@ -570,6 +570,15 @@
   </main>
 </section>
 
+<!-- ============ PATHWAY ============ -->
+<section id="s-pathway" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Before you assess</div>
+    <h2>Residence and pathway</h2>
+  </div>
+  <div id="qpath"></div>
+</main></section>
+
 <!-- ============ 4AT ============ -->
 <section id="s-4at" hidden><main>
   <div class="screen-head">
@@ -670,13 +679,13 @@
   var AUTHOR = "Nathan Weedon, Paramedic";
   var CONTACT = "Nathan Weedon";
 
-  var STEPS = ["home", "welcome", "4at", "painad", "pinchme", "context", "results"];
+  var STEPS = ["home", "welcome", "pathway", "4at", "painad", "pinchme", "context", "results"];
   var LABEL = {
-    home: "DART", welcome: "Time-critical gate", "4at": "4AT delirium screen", painad: "PAINAD pain scale",
-    pinchme: "PINCH ME causes", context: "Referral context", results: "Outcome"
+    home: "DART", welcome: "Time-critical gate", pathway: "Residence and pathway", "4at": "4AT delirium screen",
+    painad: "PAINAD pain scale", pinchme: "PINCH ME causes", context: "Referral context", results: "Outcome"
   };
   var SHORT = {
-    home: "Home", welcome: "Red flags", "4at": "4AT", painad: "PAINAD",
+    home: "Home", welcome: "Red flags", pathway: "Pathway", "4at": "4AT", painad: "PAINAD",
     pinchme: "PINCH ME", context: "Context", results: "Outcome"
   };
   var step = 0;
@@ -770,6 +779,20 @@
   var OTHER = [
     { id: "falls", name: "Falls", hint: "A fall today, recurrent falls, or a patient now frightened of falling. A fall with injury is a conveyance question, not a referral." },
     { id: "social", name: "Social or family concern", hint: "A carer or family unable to cope, challenging behaviour, a patient declining at home, or support that has broken down. Immediate risk is a safeguarding referral, not this." }
+  ];
+
+  var PATHWAY = [
+    { id: "home", title: "Does the patient live in a care home?", hint: "Residential, nursing or supported living.",
+      opts: [
+        { t: "Yes — residential, nursing or supported living", v: "yes" },
+        { t: "No — own home or sheltered housing", v: "no" }
+      ] },
+    { id: "icc", title: "Is the ICC hub reachable for this patient?", hint: "Open 08:00 to 20:00, and can close at short notice. Excluded: mental health as the primary presentation, custody or detention under the Mental Health Act, and pregnancy beyond 20 weeks.",
+      opts: [
+        { t: "Yes — reachable and no exclusion applies", v: "yes" },
+        { t: "No — outside 08:00-20:00, or cannot be reached", v: "no" },
+        { t: "No — an exclusion applies to this patient", v: "excluded" }
+      ] }
   ];
 
   var CONTEXT = [
@@ -982,6 +1005,10 @@
     var urgentText = eol
       ? "the palliative care team or the patient's own GP — an end-of-life care plan is the exception that allows direct contact"
       : "NHS 111 *5, the healthcare professional line, which routes to the surgery in hours or the out-of-hours service outside them — crews cannot ring the patient's own surgery direct";
+    var careHome = val("home") === "yes";
+    var iccOK = val("icc") === "yes";
+    var iccGate = careHome && iccOK;
+    var ICC_WHY = "The ICC hub is the single point of access for this patient group. They can arrange community assessment, coordinate the onward referral and advise on whether conveyance is needed.";
     var routineName = "GP notify";
     var routineWhen = hours === "in" ? "for the surgery to action today" : "for the surgery to action on the next working day";
 
@@ -993,7 +1020,8 @@
       out.tag = "Disposition";
       out.title = "Convey or escalate — not a community referral";
       out.body = "Time-critical features recorded at scene: " + red.map(function (r) { return r.name.toLowerCase(); }).join("; ") +
-        ". No community route is appropriate while these are present. The rest of this record still goes with the patient.";
+        ". No community route is appropriate while these are present. The rest of this record still goes with the patient." +
+        (careHome ? " This patient lives in a care home, but a time-critical feature excludes the ICC route: convey." : "");
       out.routes.push({ p: "Convey", pill: "ed", a: "Convey, follow local policy", t: "Treat and transport, with a pre-alert if indicated. Escalate to a senior clinician if a non-conveyance decision is still being considered." });
       return out;
     }
@@ -1002,6 +1030,7 @@
       out.tag = "Disposition";
       out.title = "Convey — staying at scene is not safe or not agreed";
       out.body = "Capacity and consent, or a best-interests decision, close off the community routes here. Record what made it unsafe, or that the patient asked to be conveyed.";
+      if (iccGate) out.routes.push({ src: "icc", p: "ICC", short: "Speak to ICC before conveying", a: "Speak to ICC before conveying", t: "This patient lives in a care home and no time-critical feature was recorded, so the ICC hub is consulted before conveyance. " + ICC_WHY });
       out.routes.push({ p: "Convey", pill: "ed", a: "Convey for assessment", t: "Hand over the 4AT, PAINAD and PINCH ME findings so the department does not start from scratch." });
       return out;
     }
@@ -1016,6 +1045,7 @@
         out.tag = "Disposition";
         out.title = "Convey — new or worsening delirium with no support at home";
         out.body = "A 4AT of " + t4 + " suggests new or worsening delirium. The cause needs finding, and with nobody able to stay or check there is no safe way to do that here.";
+        if (iccGate) out.routes.push({ src: "icc", p: "ICC", short: "Speak to ICC before conveying", a: "Speak to ICC before conveying", t: "This patient lives in a care home and no time-critical feature was recorded, so the ICC hub is consulted before conveyance. " + ICC_WHY });
         out.routes.push({ src: "cognition", p: "Convey", pill: "ed", a: "Convey for assessment", t: "Delirium is a change from baseline with a cause behind it. Hand over the 4AT score and the acute change history." });
       } else {
         out.cls = "mid";
@@ -1086,6 +1116,7 @@
       out.title = "Convey — severe observed pain with no clear explanation";
       out.body = "PAINAD " + tp + "/10 in a patient who cannot tell you where it hurts. Pain at this level points to a hidden injury, an acute abdomen or pressure damage, and is not safe to leave in the community until a cause is found.";
       out.routes.unshift({ src: "painad", p: "Convey", pill: "ed", a: "Convey after analgesia", t: "Re-examine for a hidden fracture, retention, pressure damage and an acute abdomen before you move the patient." });
+      if (iccGate) out.routes.unshift({ src: "icc", p: "ICC", short: "Speak to ICC before conveying", a: "Speak to ICC before conveying", t: "This patient lives in a care home and no time-critical feature was recorded, so the ICC hub is consulted before conveyance. " + ICC_WHY });
       out.routes.push({ p: "Rescore", cond: "If the pain has an obvious cause you have treated", a: "Rescore PAINAD after analgesia", t: "A score settling below 4 reopens the community routes. Without the pain, this patient's route would have been — " + wouldHaveBeen + "." });
     }
 
@@ -1160,7 +1191,7 @@
 
     /* a GP notification is not a referral: if nothing else is going out, this is a discharge */
     /* speaking to a clinician is a referral; sending a form or leaving a leaflet is not */
-    var NON_REFERRAL = ["GP notify", "Discharge", "Check", "Support", "Worsening advice"];
+    var NON_REFERRAL = ["GP notify", "Discharge", "Check", "Support", "Worsening advice", "ICC unavailable"];
     if (out.cls !== "high") {
       var referrals = out.routes.filter(function (r) {
         return !r.cond && NON_REFERRAL.indexOf(r.p) === -1;
@@ -1182,6 +1213,48 @@
        screen does not show amber steps under a green disposition */
     if (out.cls === "good") {
       out.routes.forEach(function (r) { if (!r.cond && !r.pill) r.pill = "good"; });
+    }
+
+    /* ICC is the single point of access: it takes the clinical referral routes and
+       coordinates onward. The palliative route stays direct, and forms are not referrals. */
+    if (val("icc") === "yes" && !redFlags().length) {
+      var VIA_ICC = { "UCR": "Urgent Community Response", "UCR / Social": "Urgent Community Response", "District nurse": "the district nursing team", "111 *5": "111 *5" };
+      out.routes.forEach(function (r) {
+        var onward = VIA_ICC[r.p];
+        if (!onward) return;
+        r.p = "ICC";
+        r.t = r.t + " Refer through the ICC hub, which is the single point of access for this patient and arranges " + onward + " onward.";
+        if (r.short) r.short = r.short.replace(/^(UCR|DN|111\*5) referral/, "ICC referral").replace("111*5 discussion", "ICC discussion");
+      });
+    }
+
+    if (val("hours") === "out") {
+      var inHours = { "UCR": "Urgent Community Response", "UCR / Social": "Urgent Community Response", "District nurse": "the district nursing team" };
+      out.routes.forEach(function (r) {
+        var direct = inHours[r.p];
+        if (!direct) return;
+        r.p = "111 *5";
+        r.t = r.t + " Out of hours this goes through 111 *5. In hours, refer direct to " + direct + ".";
+        if (r.short) r.short = r.short.replace("UCR referral", "111*5 referral");
+      });
+    }
+
+    /* ICC not an option: say so plainly, and name what the crew falls back to */
+    var iccAns = val("icc"), homeAns = val("home") === "yes";
+    if (iccAns !== "yes" && !redFlags().length) {
+      var TAKEN_BY_ICC = { "UCR": 1, "UCR / Social": 1, "District nurse": 1, "111 *5": 1 };
+      var wouldHaveGone = out.routes.some(function (r) { return !r.cond && TAKEN_BY_ICC[r.p]; });
+      var iccWhy = iccAns === "excluded"
+        ? "An ICC exclusion applies to this patient, so the hub is not an option here."
+        : "The ICC hub is open 08:00 to 20:00, and can close at short notice for staffing.";
+      if (out.cls !== "high" && wouldHaveGone) {
+        out.routes.unshift({ src: "icc", note: true, short: "ICC unavailable — refer direct instead", p: "ICC unavailable",
+          a: "Refer direct, because ICC is not an option", t: iccWhy + " The routes below are the fallback: Urgent Community Response in hours, 111 *5 out of hours or where UCR cannot be reached, and the district nursing team for bowel management. Record that ICC was not available." });
+      }
+      if (out.cls === "high" && homeAns) {
+        out.routes.unshift({ src: "icc", pill: "ed", note: true, short: "Record that ICC could not be reached", p: "ICC unavailable",
+          a: "Record that ICC could not be reached", t: iccWhy + " A care home resident would normally be discussed with ICC before conveyance. Record what you tried, the time, and that the hub was not available — then convey." });
+      }
     }
 
     var t4d = total(state.fourat, FOURAT);
@@ -1220,17 +1293,6 @@
       out.drivers.push({ f: "Social or family concern", d: "Carer or family struggling, behaviour or decline at home", a: actionFor("social") || "GP notification and support contacts" });
     }
 
-    if (val("hours") === "out") {
-      var inHours = { "UCR": "Urgent Community Response", "UCR / Social": "Urgent Community Response", "District nurse": "the district nursing team" };
-      out.routes.forEach(function (r) {
-        var direct = inHours[r.p];
-        if (!direct) return;
-        r.p = "111 *5";
-        r.t = r.t + " Out of hours this goes through 111 *5. In hours, refer direct to " + direct + ".";
-        if (r.short) r.short = r.short.replace("UCR referral", "111*5 referral");
-      });
-    }
-
     var PURPOSE = {
       painad: "analgesia", pain: "analgesia", infection: "suspected infection",
       nutrition: "nutrition and carer review", constipation: "bowel management",
@@ -1244,7 +1306,8 @@
     function labelFor(n) {
       var via = "";
       if (/ via 111 \*5$/.test(n)) { via = " via 111*5"; n = n.replace(/ via 111 \*5$/, ""); }
-      return (n === "GP notify" ? "GP notification"
+      return (n === "ICC" ? "ICC referral"
+        : n === "GP notify" ? "GP notification"
         : n === "District nurse" ? "DN referral"
         : /^UCR/.test(n) ? "UCR referral"
         : /111/.test(n) ? "111*5 referral"
@@ -1272,6 +1335,7 @@
     /* one entry per service, with everything that service is being asked to do */
     var groups = {}, order = [], standalone = [], condSteps = [];
     out.routes.forEach(function (r) {
+      if (r.note) return;
       if (r.cond) { condSteps.push(r.cond + ": " + shortFor(r)); return; }
       if (r.short) {
         if (standalone.indexOf(r.short) === -1) standalone.push(r.short);
@@ -1306,7 +1370,7 @@
     if (out.cls === "high") {
       var keep = [], alt = [];
       out.routes.forEach(function (r) {
-        if (r.pill === "ed" || r.p === "Advice" || r.p === "Rescore") keep.push(r); else alt.push(r);
+        if (r.pill === "ed" || r.src === "icc" || r.p === "Advice" || r.p === "Rescore") keep.push(r); else alt.push(r);
       });
       out.routes = keep;
       out.alt = alt;
@@ -1317,6 +1381,7 @@
          on a convey outcome the only step is convey */
       var keepSteps = [], keepCond = [];
       out.routes.forEach(function (r) {
+        if (r.note) return;
         var x = shortFor(r);
         if (r.cond) { keepCond.push(r.cond + ": " + x); return; }
         if (keepSteps.indexOf(x) === -1) keepSteps.push(x);
@@ -1376,9 +1441,14 @@
     next.classList.remove("danger");
 
     if (name === "welcome") {
-      next.textContent = red.length ? "Convey, follow local policy" : "Start assessment";
+      next.textContent = red.length ? "Convey, follow local policy" : "Next: residence and pathway";
       if (red.length) next.classList.add("danger");
       next.disabled = !(state.obs || red.length);
+    } else if (name === "pathway") {
+      var answeredPath = PATHWAY.filter(function (q) { return state.ctx[q.id]; }).length;
+      next.textContent = "Start assessment";
+      next.disabled = answeredPath < PATHWAY.length;
+      note.textContent = answeredPath + "/" + PATHWAY.length;
     } else if (name === "4at") {
       var a = answered(state.fourat, FOURAT);
       next.textContent = "Next: PAINAD";
@@ -1678,7 +1748,7 @@
     var map = {
       "111 *5": "111*5", "GP notify": "GP",
       "UCR": "UCR", "UCR / Social": "UCR", "District nurse": "DN",
-      "Convey": "CONVEY", "Advice": "ADVICE", "Rescore": "RESCORE", "Palliative or own GP": "PALLIATIVE/GP"
+      "Convey": "CONVEY", "Advice": "ADVICE", "Rescore": "RESCORE", "Palliative or own GP": "PALLIATIVE/GP", "ICC": "ICC", "ICC unavailable": "ICC N/A"
     };
     return (map[p] || p.toUpperCase()) + via;
   }
@@ -1725,10 +1795,12 @@
       eol: { "yes": "End of life plan in place", "no": "Not end of life", "unknown": "End of life status unknown" },
       support: { "onsite": "24h staff on site", "package": "Formal care package", "informal": "Family or neighbour checking in", "none": "No support at home" },
       remain: { "yes": "Safe to stay", "unsure": "Safety unresolved", "no": "Not safe or not agreed" },
+      home: { "yes": "Care home resident", "no": "Lives in own home" },
+      icc: { "yes": "ICC reachable", "no": "ICC not reachable", "excluded": "ICC excluded" },
       ucr: { "yes": "UCR available", "no": "UCR unavailable", "unknown": "UCR unconfirmed" }
     };
     var ctxBits = [];
-    CONTEXT.forEach(function (q) {
+    PATHWAY.concat(CONTEXT).forEach(function (q) {
       var a = state.ctx[q.id];
       if (a && ctxWords[q.id] && ctxWords[q.id][a.value]) ctxBits.push(ctxWords[q.id][a.value]);
     });
@@ -1908,6 +1980,11 @@
     var day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
     var inHours = day >= 1 && day <= 5 && mins >= 480 && mins < 1110;
     state.ctx.hours = { label: CONTEXT[0].opts[inHours ? 0 : 1].t, points: 0, value: inHours ? "in" : "out" };
+    /* ICC runs 08:00 to 20:00. Pre-select on the clock, but leave it to the crew to change:
+       the hub can be shut inside those hours, and the answer is theirs to confirm. */
+    var iccOpen = mins >= 480 && mins < 1200;
+    state.ctx.icc = { label: PATHWAY[1].opts[iccOpen ? 0 : 1].t, points: 0, value: iccOpen ? "yes" : "no" };
+    buildScale(PATHWAY, el("qpath"), state.ctx, false);
     buildScale(CONTEXT, el("qctx"), state.ctx, false);
   }
 
