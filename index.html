@@ -431,6 +431,12 @@
   .gov-kv b { flex: none; min-width: 112px; font-weight: 600; }
   .gov-kv span { color: var(--muted); min-width: 0; }
   .outcome-foot { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 18px; font-family: var(--font-mono); }
+  /* Sits with the disposition, not in the footer: a crew that reads only the headline still reads this. */
+  .dispo-note {
+    background: var(--surface-2); border-top: 1px solid var(--line);
+    padding: 12px 16px; font-size: 0.84rem; line-height: 1.45; color: var(--fg);
+  }
+  .dispo-note b { display: block; margin-bottom: 4px; font-weight: 600; }
   .home-note b { color: #E6DCF0; display: block; margin-bottom: 4px; font-weight: 600; }
 </style>
 
@@ -498,6 +504,7 @@
   <div class="gov-block">
     <h3>Evidence base</h3>
     <ul>
+      <li><b>JRCALC Clinical Practice Guidelines</b> — the guidance UK ambulance clinicians work from, and which takes precedence over anything shown here. The delirium guideline names the 4AT; Pain Management in Adults and Children names PAINAD. DART introduces neither instrument: it uses both as JRCALC already references them, and adds the routing that follows.</li>
       <li><a href="https://the4at.com/" target="_blank" rel="noopener">4AT</a> — validated rapid test for delirium, free for use in clinical practice. Reproduced here as published.</li>
       <li><a href="https://pubmed.ncbi.nlm.nih.gov/12807591/" target="_blank" rel="noopener">PAINAD</a> — Warden, Hurley &amp; Volicer, 2003. Observational pain scale for people who cannot self-report.</li>
       <li><a href="https://www.nice.org.uk/guidance/cg103" target="_blank" rel="noopener">NICE CG103</a> — delirium: prevention, diagnosis and management.</li>
@@ -510,10 +517,27 @@
   </div>
 
   <div class="gov-block">
+    <h3>Clinical content and sources</h3>
+    <p>Where each piece of clinical content comes from, and when it was last checked against its source. Content drifts; this is how you tell whether it has.</p>
+    <ul>
+      <li><b>ICC hub criteria and hours</b> — local Integrated Care Coordination hub document, supplied December 2026. <b>Source document title, version and date are not recorded.</b> This must be established before any pilot. Hours shown as 08:00&ndash;20:00. Last checked 1 Jan 2027.</li>
+      <li><b>Referral routing</b> — which finding routes to which service. Clinical consensus reached during development by the author. Not independently reviewed. Last checked 1 Jan 2027.</li>
+      <li><b>Red-flag list</b> — clinical consensus reached during development by the author. Not independently reviewed, and not derived from a published list. Last checked 1 Jan 2027.</li>
+      <li><b>4AT</b> — reproduced as published, including its score bands. The instrument publishes interpretation only and attaches no clinical action to any band; the action taken at 4 or above is DART's. Last checked 1 Jan 2027.</li>
+      <li><b>PAINAD</b> — Warden, Hurley &amp; Volicer, 2003, reproduced as published. Last checked 1 Jan 2027.</li>
+      <li><b>NICE CG103</b> — delirium. Last reviewed by NICE 18 January 2023. Checked against DART 1 Jan 2027.</li>
+      <li><b>NICE NG97</b> — dementia. Last reviewed by NICE 26 September 2023. Checked against DART 1 Jan 2027.</li>
+      <li><b>UCR two-hour standard, ReSPECT, Mental Capacity Act 2005</b> — referenced as published. Last checked 1 Jan 2027.</li>
+    </ul>
+    <p>If anything here looks out of date, or conflicts with what your service currently runs, your service is right and DART is wrong. Use local policy, and tell the author so the tool can be corrected.</p>
+  </div>
+
+  <div class="gov-block">
     <h3>Limitations</h3>
     <p>The 4AT and PAINAD are validated individually, but this combination has not been validated in a pre-hospital setting, and DART as a whole has not been evaluated against patient outcomes.</p>
     <p>The referral logic — which score, with which support, routes to which service — is clinical consensus reached during development. It is not derived from research, and local UCR criteria, operating hours and single points of access vary and take precedence over anything shown here.</p>
     <p>The red-flag list is not exhaustive. Absence of a flag is not clearance.</p>
+    <p>The ICC hub criteria, hours and exclusions are local and change without notice to this tool. DART shows them as they stood in December 2026. Confirm with the hub, not with DART.</p>
   </div>
 
   <div class="gov-block">
@@ -535,7 +559,7 @@
 
   <div class="gov-block">
     <h3>Feedback and incidents</h3>
-    <p>Problems, disagreements with a recommendation, or anything confusing at scene: <span id="govContact">[contact]</span>.</p>
+    <p>Problems, disagreements with a recommendation, or anything confusing at scene, please contact the author.</p>
     <p>If anything about DART affected patient care, report it through your service's normal incident reporting process as well. Do not rely on telling the author.</p>
   </div>
 </main></section>
@@ -673,11 +697,11 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.2";
+  var VERSION = "1.3";
   var VERSION_DATE = "1 Jan 2027";
-  var REVIEW_DUE = "31 Mar 2027";
+  var COG_CAUTION = "If nobody who knows the patient could confirm whether their confusion is a recent change, treat that score with caution.";
+  var REVIEW_DUE = "1 Jul 2027";
   var AUTHOR = "Nathan Weedon, Paramedic";
-  var CONTACT = "Nathan Weedon";
 
   var STEPS = ["home", "welcome", "pathway", "4at", "painad", "pinchme", "context", "results"];
   var LABEL = {
@@ -980,7 +1004,7 @@
   function band4at(n) {
     if (n >= 4) return { cls: "high", text: "Possible delirium, with or without cognitive impairment. Delirium is an acute medical emergency — the cause has to be found and treated today." };
     if (n >= 1) return { cls: "mid", text: "Possible cognitive impairment without delirium. Needs further assessment, but not necessarily today." };
-    return { cls: "ok", text: "Delirium or severe cognitive impairment unlikely on this screen. Delirium is still possible if item 4 could not be answered from a reliable informant." };
+    return { cls: "ok", text: "Delirium or severe cognitive impairment unlikely on this screen. Delirium is still possible if nobody who knows the patient could say whether this is a recent change." };
   }
   function bandPain(n) {
     if (n >= 7) return { cls: "high", text: "Severe observed pain. Treat before moving the patient, then rescore after analgesia." };
@@ -1066,7 +1090,7 @@
       out.cls = "good";
       out.tag = "Disposition";
       out.title = "No referral indicated";
-      out.body = "A 4AT of 0 makes delirium and severe cognitive impairment unlikely. Route any referral on the physical findings below rather than on cognition. If item 4 came from an unreliable informant, treat that score with caution.";
+      out.body = "A 4AT of 0 makes delirium and severe cognitive impairment unlikely. Route any referral on the physical findings below rather than on cognition. " + COG_CAUTION;
       out.noCognitive = true;
     }
 
@@ -1140,6 +1164,9 @@
     /* --- a clear 4AT, nothing found, but doubt unresolved --- */
     if (out.noCognitive && findingRoutes === 0 && unsure && out.cls !== "high") {
       out.title = "Nothing found — but the doubt about staying is unresolved";
+      out.body = "A 4AT of 0 and nothing found on assessment, so nothing here is driving a referral. " +
+        "What is unresolved is whether this patient can safely stay, and that question decides the outcome, not the scores. " +
+        COG_CAUTION;
     }
 
     /* --- nothing found anywhere: this is a discharge, and should say so --- */
@@ -1359,6 +1386,16 @@
       if (x.f === "Cognition" && t4d === 0) return false;
       return true;
     }).map(function (x) { return x.f.toLowerCase(); });
+    /* Cognition writes the body on its way past, so when the 4AT is clear and something
+       else drove the plan, rewrite it to lead with that driver instead. */
+    if (out.noCognitive && why.length) {
+      var lead = listJoin(why);
+      out.body = lead.charAt(0).toUpperCase() + lead.slice(1) +
+        (why.length > 1 ? " are driving this plan." : " is driving this plan.") +
+        " A 4AT of 0 makes delirium and severe cognitive impairment unlikely, so this routes on the" +
+        " physical findings rather than on cognition. " + COG_CAUTION;
+    }
+
     if (out.cls === "high") {
       out.reason = out.title;
     } else if (why.length === 0) {
@@ -1516,7 +1553,11 @@
 
     var h = '<div class="dispo ' + d.cls + '"><div class="dispo-head"><div class="tag">' + d.tag + '</div><h3>' + esc(d.headline) + '</h3>' +
       '<div class="dispo-reason">' + esc(d.reason) + '</div></div>' +
-      '<div class="dispo-body">' + esc(d.body) + '</div>';
+      '<div class="dispo-body">' + esc(d.body) + '</div>' +
+      '<div class="dispo-note"><b>An aide-m\u00e9moire, not an instruction.</b>' +
+      'This disposition is only as accurate as the information entered, and DART cannot see what you can at scene. ' +
+      'It is a prompt to structure your thinking, not a rule to follow. Your clinical judgement takes precedence \u2014 ' +
+      'including where it differs from what this screen suggests.</div>';
     if (d.drivers.length) {
       h += '<div class="drivers"><div class="drivers-head">What is driving this plan</div>';
       d.drivers.forEach(function (x) {
@@ -1993,7 +2034,6 @@
     el("govVer").textContent = VERSION + " (" + VERSION_DATE + ")";
     el("govAuthor").textContent = AUTHOR;
     el("govReview").textContent = REVIEW_DUE;
-    el("govContact").textContent = CONTACT;
     el("outcomeFoot").textContent = "DART v" + VERSION + " — prototype. Clinical judgement overrides this recommendation.";
   }
 
