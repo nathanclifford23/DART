@@ -356,8 +356,8 @@
   .fb-reason { font: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer; border-radius: 8px; min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); background: transparent; color: var(--fg); text-align: left; }
   .fb-reason[aria-pressed="true"] { background: var(--warn-fill); border-color: var(--warn-fill); color: var(--warn-ink); font-weight: 600; }
   .fb-done { font-size: 0.92rem; color: var(--muted); margin-top: 10px; }
-  .closing-box { border: 2px solid var(--refer); background: var(--refer-soft); border-radius: var(--r); padding: 16px; margin-top: 16px; }
-  .closing-title { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .closing-box { border: 2px solid var(--alert); background: var(--alert-soft); border-radius: var(--r); padding: 16px; margin-top: 16px; }
+  .closing-title { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; color: var(--alert); }
   .closing-text { font-size: 0.93rem; }
   ul.plain { margin: 0; padding-left: 20px; font-size: 0.92rem; }
   ul.plain li { margin: 5px 0; }
@@ -418,6 +418,41 @@
   button.linkish:hover { background: #2A1540; }
   button.linkish:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
 
+  button.ref-open {
+    font: inherit; font-weight: 600; font-size: 0.98rem; cursor: pointer;
+    background: transparent; color: #FFFFFF;
+    border: 1.5px solid rgba(255,255,255,0.55); border-radius: 12px;
+    min-height: 50px; padding: 8px 32px; width: 100%; max-width: 360px; margin-top: 10px;
+  }
+  button.ref-open:hover { background: rgba(255,255,255,0.12); }
+  button.ref-open:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+  .ref-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 560px) { .ref-grid { grid-template-columns: 1fr 1fr; } }
+  .ref-tile {
+    display: block; width: 100%; text-align: left; cursor: pointer; font: inherit;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 14px 16px; color: var(--fg);
+  }
+  .ref-tile:hover { border-color: var(--accent); }
+  /* these two are not instruments: they are what a crew hands over before leaving */
+  .ref-tile.support { background: var(--accent-soft); border-color: var(--accent-soft); border-left: 4px solid var(--accent); }
+  .ref-tile.support:hover { border-color: var(--accent); }
+  .ref-split {
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin: 18px 0 9px;
+  }
+  .ref-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ref-tile b { display: block; font-size: 1.05rem; font-weight: 600; margin-bottom: 3px; }
+  .ref-tile span { display: block; font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
+  .ref-note { font-size: 0.88rem; color: var(--muted); margin-top: 14px; line-height: 1.45; }
+  .sup-tel { font-family: var(--font-mono); font-size: 1.12rem !important; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+  .sup-hours { font-size: 0.85rem !important; color: var(--muted); }
+  .ref-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.84rem; line-height: 1.5; }
+  .ref-list li { margin: 0 0 10px; padding-left: 22px; text-indent: -22px; color: var(--fg); }
+  .ref-list li:last-child { margin-bottom: 0; }
+  .ref-list a { word-break: break-word; }
+  .ref-foot { font-size: 0.82rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+  .gov-block .sub { font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
   .gov-block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 15px 16px; margin-bottom: 12px; }
   .gov-block h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 7px; }
   .gov-block p { font-size: 0.92rem; }
@@ -458,6 +493,7 @@
     <div class="home-in">
       <img class="logo" src="dart-logo.png" alt="DART — Dementia Assessment and Response Tool. Pre-hospital decision support for people living with dementia.">
       <button class="start" id="startBtn" type="button">Start assessment</button>
+      <button class="ref-open" id="refBtn" type="button">Quick reference</button>
       <p class="home-note"><b>Decision support, not a diagnosis</b>Rule out a time-critical presentation first. Follow your local clinical guidance and escalate on concern, whatever the scores say.</p>
       <div class="home-meta">
         <button class="linkish" id="aboutBtn" type="button">About &amp; governance</button>
@@ -468,6 +504,302 @@
 </section>
 
 <!-- ============ ABOUT & GOVERNANCE ============ -->
+<section id="s-ref" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>The tools, explained</h2>
+  </div>
+  <div class="ref-grid">
+    <button class="ref-tile" type="button" data-ref="4at"><b>4AT</b><span>Delirium screen. Four items, 0 to 12, about two minutes.</span></button>
+    <button class="ref-tile" type="button" data-ref="painad"><b>PAINAD</b><span>Observed pain, 0 to 10, for a patient who cannot tell you.</span></button>
+    <button class="ref-tile" type="button" data-ref="pinchme"><b>PINCH ME</b><span>Reversible causes of confusion and distress.</span></button>
+    <button class="ref-tile" type="button" data-ref="capacity"><b>Mental capacity</b><span>The two-stage test and the five principles.</span></button>
+    <button class="ref-tile" type="button" data-ref="bpsd"><b>BPSD</b><span>Behaviour in dementia, and how to tell it from delirium.</span></button>
+  </div>
+  <div class="ref-split">To leave with the patient and family</div>
+  <div class="ref-grid">
+    <button class="ref-tile support" type="button" data-ref="dementia-support"><b>Dementia support</b><span>National helplines for the patient and the people around them.</span></button>
+    <button class="ref-tile support" type="button" data-ref="carer-support"><b>Carer support</b><span>National helplines for whoever is doing the caring.</span></button>
+  </div>
+  <p class="ref-note">Reference only. Nothing here scores, records or recommends anything. The first five are the instruments as published, so you can check what a question means at scene. The last two are national helplines, so you can read one out without running an assessment first.</p>
+</main></section>
+
+<section id="s-ref-4at" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>4AT</h2>
+  </div>
+  <div class="gov-block">
+    <h3>What it is</h3>
+    <p>A screening tool for delirium and cognitive impairment. Four items, scored 0 to 12, in about two minutes. It needs no training and no equipment. The JRCALC delirium guideline names it.</p>
+    <p>It is a screen, not a diagnosis. A high score says look further; it does not say what is wrong.</p>
+  </div>
+  <div class="gov-block">
+    <h3>The four items</h3>
+    <ul>
+      <li><b>1. Alertness.</b> Normal, or mildly sleepy for under ten seconds after waking then normal &mdash; <b>0</b>. Clearly abnormal, whether drowsy or agitated and hyperactive &mdash; <b>4</b>.</li>
+      <li><b>2. AMT4.</b> Age, date of birth, place, current year. No mistakes &mdash; <b>0</b>. One mistake &mdash; <b>1</b>. Two or more, or untestable &mdash; <b>2</b>.</li>
+      <li><b>3. Attention.</b> Ask for the months of the year backwards from December. Seven or more correctly &mdash; <b>0</b>. Starts but gets fewer than seven, or refuses &mdash; <b>1</b>. Cannot start because unwell, drowsy or inattentive &mdash; <b>2</b>.</li>
+      <li><b>4. Acute change or fluctuating course.</b> Change in alertness, cognition or other mental function over the last two weeks, still evident in the last 24 hours. No &mdash; <b>0</b>. Yes &mdash; <b>4</b>.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>Reading the score</h3>
+    <ul>
+      <li><b>4 or above</b> &mdash; possible delirium, with or without cognitive impairment.</li>
+      <li><b>1 to 3</b> &mdash; possible cognitive impairment.</li>
+      <li><b>0</b> &mdash; delirium and severe cognitive impairment unlikely, though delirium is still possible if nobody could confirm whether this is a recent change.</li>
+    </ul>
+    <p>The bands are the instrument&rsquo;s own. The 4AT attaches no action to any of them, and neither does JRCALC.</p>
+  </div>
+  <div class="gov-block">
+    <h3>Watch for</h3>
+    <ul>
+      <li>A patient too unwell or drowsy to test is <b>untestable and still scores</b>. Untestable is not zero.</li>
+      <li>Item 4 needs someone who knows the patient. Family, carers or care home staff. Without that, the item is unreliable and so is the total.</li>
+      <li>Items 1 and 4 each score 4, so either one alone reaches the threshold.</li>
+      <li>Agitation counts as abnormal alertness just as much as drowsiness does.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>References</h3>
+    <ul class="ref-list">
+      <li>Bellelli, G. et al. (2014) 'Validation of the 4AT, a new instrument for rapid delirium screening: a study in 234 hospitalised older people', <i>Age and Ageing</i>, 43(4), pp. 496&ndash;502. doi: 10.1093/ageing/afu021. Available at: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4066613/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC4066613</a> (Accessed: 2 January 2027).</li>
+      <li>Shenkin, S.D. et al. (2019) 'Delirium detection in older acute medical inpatients: a multicentre prospective comparative diagnostic test accuracy study of the 4AT and the confusion assessment method', <i>BMC Medicine</i>, 17, article 138. doi: 10.1186/s12916-019-1367-9. Available at: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6651960/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC6651960</a> (Accessed: 2 January 2027).</li>
+      <li><i>The 4AT</i> (no date). Available at: <a href="https://www.the4at.com/" target="_blank" rel="noopener">the4at.com</a> (Accessed: 2 January 2027).</li>
+      <li>National Institute for Health and Care Excellence (2023) <i>Delirium: prevention, diagnosis and management</i>. NICE clinical guideline CG103. Available at: <a href="https://www.nice.org.uk/guidance/cg103" target="_blank" rel="noopener">nice.org.uk/guidance/cg103</a> (Accessed: 2 January 2027).</li>
+      <li>Joint Royal Colleges Ambulance Liaison Committee and Association of Ambulance Chief Executives (2025) <i>JRCALC clinical practice guidelines</i>. Bridgwater: Class Professional Publishing. Delirium.</li>
+    </ul>
+    <p class="ref-foot">The 4AT is free to use in clinical practice and is reproduced here as published.</p>
+  </div>
+</main></section>
+
+<section id="s-ref-painad" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>PAINAD</h2>
+  </div>
+  <div class="gov-block">
+    <h3>What it is</h3>
+    <p>Pain Assessment in Advanced Dementia. Five observations, each scored 0 to 2, totalling 0 to 10. It is named in the JRCALC guideline on pain management in adults and children.</p>
+    <p><b>It is for a patient who cannot tell you about their pain.</b> If they can self-report, ask them. Scoring a patient who could have answered replaces their account with your inference, which is worse than not scoring.</p>
+  </div>
+  <div class="gov-block">
+    <h3>The five observations</h3>
+    <ul>
+      <li><b>Breathing, independent of speech.</b> Normal &mdash; 0. Occasional laboured breathing, or a short spell of hyperventilation &mdash; 1. Noisy laboured breathing, a long spell of hyperventilation, or Cheyne-Stokes &mdash; 2.</li>
+      <li><b>Negative vocalisation.</b> None &mdash; 0. Occasional moan or groan, or quiet speech with a disapproving tone &mdash; 1. Repeated troubled calling out, loud moaning or groaning, crying &mdash; 2.</li>
+      <li><b>Facial expression.</b> Smiling or expressionless &mdash; 0. Sad, frightened or frowning &mdash; 1. Grimacing &mdash; 2.</li>
+      <li><b>Body language.</b> Relaxed &mdash; 0. Tense, pacing in distress, fidgeting &mdash; 1. Rigid, fists clenched, knees pulled up, pulling or pushing away, striking out &mdash; 2.</li>
+      <li><b>Consolability.</b> No need to console &mdash; 0. Distracted or reassured by voice or touch &mdash; 1. Cannot be consoled, distracted or reassured &mdash; 2.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>Reading the score</h3>
+    <p>There are no universally agreed cut-offs. In common use, 1 to 3 is read as mild, 4 to 6 as moderate and 7 to 10 as severe. DART treats 7 or above as severe observed pain.</p>
+  </div>
+  <div class="gov-block">
+    <h3>Watch for</h3>
+    <ul>
+      <li>Observe for several minutes, and <b>during movement or transfer</b> if you can. Pain at rest underestimates pain on moving.</li>
+      <li>Score what you see, not what you are told the patient usually does.</li>
+      <li>A score of 0 does not exclude pain. It means you did not observe any of these five things.</li>
+      <li>Distress in dementia is not always pain. Score it, then look for the cause.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>References</h3>
+    <ul class="ref-list">
+      <li>Warden, V., Hurley, A.C. and Volicer, L. (2003) 'Development and psychometric evaluation of the Pain Assessment in Advanced Dementia (PAINAD) scale', <i>Journal of the American Medical Directors Association</i>, 4(1), pp. 9&ndash;15.</li>
+      <li>Joint Royal Colleges Ambulance Liaison Committee and Association of Ambulance Chief Executives (2025) <i>JRCALC clinical practice guidelines</i>. Bridgwater: Class Professional Publishing. Pain management in adults and children.</li>
+      <li>National Institute for Health and Care Excellence (2018) <i>Dementia: assessment, management and support for people living with dementia and their carers</i>. NICE guideline NG97. Available at: <a href="https://www.nice.org.uk/guidance/ng97" target="_blank" rel="noopener">nice.org.uk/guidance/ng97</a> (Accessed: 2 January 2027).</li>
+    </ul>
+    <p class="ref-foot">The mild, moderate and severe bands are conventional rather than published cut-offs; the original paper sets none.</p>
+  </div>
+</main></section>
+
+<section id="s-ref-pinchme" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>PINCH ME</h2>
+  </div>
+  <div class="gov-block">
+    <h3>What it is</h3>
+    <p>A memory aid for the reversible causes of confusion, delirium and distress. It is a prompt, not a validated instrument, and it does not score.</p>
+    <p>What it prompts for maps onto the components NICE names in its multicomponent approach to delirium. Its job is to stop an assessment ending at detection: a score with no search for a cause tells the next clinician that something is wrong and nothing about what.</p>
+  </div>
+  <div class="gov-block">
+    <h3>The seven</h3>
+    <ul>
+      <li><b>Pain</b> &mdash; self-reported, or observed with PAINAD. Look for the usual sites: joints, back, pressure areas, a recent fall.</li>
+      <li><b>Infection</b> &mdash; chest, urine, skin, dental. In an older adult a changed cognitive state can be the only sign, often without fever.</li>
+      <li><b>Nutrition</b> &mdash; when did they last eat, is there food in the house, can they prepare it, has anyone been helping.</li>
+      <li><b>Constipation</b> &mdash; when did they last open their bowels. Commonly missed, easily reversed, and a frequent cause of agitation.</li>
+      <li><b>Hydration</b> &mdash; fluid intake, dry mouth, skin turgor, whether they can reach a drink unaided.</li>
+      <li><b>Medication</b> &mdash; anything new, anything stopped, anything doubled. Anticholinergics, opioids, sedatives and recent changes matter most.</li>
+      <li><b>Environment</b> &mdash; new surroundings, noise, poor light, missing glasses or hearing aids, disrupted sleep, an unfamiliar carer.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>Watch for</h3>
+    <ul>
+      <li>Glasses and hearing aids are part of the assessment. Someone who cannot see or hear you will look more confused than they are.</li>
+      <li>More than one cause is common. Finding one does not mean you have found the cause.</li>
+      <li>Tick what you have assessed or cannot exclude, not everything that is plausible. Each one generates a referral.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>References</h3>
+    <ul class="ref-list">
+      <li>National Institute for Health and Care Excellence (2023) <i>Delirium: prevention, diagnosis and management</i>. NICE clinical guideline CG103. Available at: <a href="https://www.nice.org.uk/guidance/cg103" target="_blank" rel="noopener">nice.org.uk/guidance/cg103</a> (Accessed: 2 January 2027).</li>
+      <li>National Institute for Health and Care Excellence (2018) <i>Dementia: assessment, management and support for people living with dementia and their carers</i>. NICE guideline NG97. Available at: <a href="https://www.nice.org.uk/guidance/ng97" target="_blank" rel="noopener">nice.org.uk/guidance/ng97</a> (Accessed: 2 January 2027).</li>
+      <li>Joint Royal Colleges Ambulance Liaison Committee and Association of Ambulance Chief Executives (2025) <i>JRCALC clinical practice guidelines</i>. Bridgwater: Class Professional Publishing. Delirium.</li>
+    </ul>
+    <p class="ref-foot">PINCH ME is a mnemonic in common clinical use with no single primary source. What it prompts for maps onto the components NICE names in CG103; it has not been validated as an instrument, and nothing above should be read as validating it.</p>
+  </div>
+</main></section>
+
+<section id="s-ref-capacity" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>Mental capacity</h2>
+  </div>
+  <div class="gov-block">
+    <h3>The five principles</h3>
+    <ul>
+      <li><b>Presume capacity.</b> Every adult is assumed to have it until shown otherwise.</li>
+      <li><b>Support the decision first.</b> Do not treat someone as unable until all practicable steps to help them have been tried without success.</li>
+      <li><b>An unwise decision is not incapacity.</b> People are entitled to make choices you would not.</li>
+      <li><b>Best interests.</b> Anything done for someone who lacks capacity must be in their best interests.</li>
+      <li><b>Least restrictive.</b> Choose the option that least restricts their rights and freedom of action.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>The two-stage test</h3>
+    <p><b>Stage one.</b> Is there an impairment of, or disturbance in the functioning of, the mind or brain? Dementia and delirium both qualify.</p>
+    <p><b>Stage two.</b> Because of that, are they unable to do any one of these four things:</p>
+    <ul>
+      <li>understand the information relevant to this decision</li>
+      <li>retain it long enough to make the decision</li>
+      <li>use or weigh it as part of deciding</li>
+      <li>communicate the decision, by any means at all</li>
+    </ul>
+    <p>Any one of the four means they lack capacity for that decision. All four present means they have it.</p>
+  </div>
+  <div class="gov-block">
+    <div class="sub">Where this bites most often</div>
+    <h3>Behaviour, resistance and capacity</h3>
+    <p>Resisting, refusing or striking out is not evidence of lacking capacity. Distress is not incapacity, and neither is a diagnosis. Apply the two-stage test to the decision actually in front of you.</p>
+    <p>A finding that someone lacks capacity is not authority to convey them. It moves the decision to best interests, and best interests still has to weigh whether conveyance helps this patient at all.</p>
+    <p>How hard it would be to convey safely belongs in that weighing. A patient who resists throughout a journey is at risk in a moving vehicle, and so is the crew. That difficulty is part of the decision, not an obstacle to be overcome.</p>
+    <p>Restraint to convey someone who lacks capacity is permitted under the Act only where you reasonably believe it is necessary to prevent harm to them, and it is proportionate to the likelihood and the seriousness of that harm. Write down that reasoning at the time.</p>
+    <p>Least restrictive is part of the test, not a preference. If the patient can be kept safe where they are with support arranged, that is the less restrictive option and it needs no further justification.</p>
+  </div>
+  <div class="gov-block">
+    <h3>Watch for</h3>
+    <ul>
+      <li><b>Decision-specific and time-specific.</b> Capacity to refuse conveyance now is not capacity in general, and is not capacity an hour ago. A diagnosis of dementia is not an answer on its own.</li>
+      <li>Capacity can fluctuate, particularly in delirium. If it may return and the decision can wait, waiting may be the right answer.</li>
+      <li>In best interests, consider their past and present wishes, their beliefs and values, and the views of family and carers.</li>
+      <li>Record what you asked, what they said, and how you reached your conclusion. The conclusion alone is not a record.</li>
+      <li>The Mental Capacity Act gives no power to detain for treatment of mental disorder. That is the Mental Health Act 1983.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>References</h3>
+    <ul class="ref-list">
+      <li><i>Mental Capacity Act 2005</i>, c. 9. Available at: <a href="https://www.legislation.gov.uk/ukpga/2005/9/contents" target="_blank" rel="noopener">legislation.gov.uk/ukpga/2005/9/contents</a> (Accessed: 2 January 2027).</li>
+      <li>Department for Constitutional Affairs (2007) <i>Mental Capacity Act Code of Practice</i>. London: The Stationery Office. Available at: <a href="https://www.gov.uk/government/publications/mental-capacity-act-code-of-practice" target="_blank" rel="noopener">gov.uk/government/publications/mental-capacity-act-code-of-practice</a> (Accessed: 2 January 2027).</li>
+      <li><i>Mental Health Act 1983</i>, c. 20. Available at: <a href="https://www.legislation.gov.uk/ukpga/1983/20/contents" target="_blank" rel="noopener">legislation.gov.uk/ukpga/1983/20/contents</a> (Accessed: 2 January 2027).</li>
+      <li>Joint Royal Colleges Ambulance Liaison Committee and Association of Ambulance Chief Executives (2025) <i>JRCALC clinical practice guidelines</i>. Bridgwater: Class Professional Publishing. Mental Capacity Act 2005; Consent to examination or treatment.</li>
+    </ul>
+    <p class="ref-foot">Restraint under sections 5 and 6 of the Act is permitted only on the two conditions set out above. The Code of Practice is statutory guidance: you must have regard to it.</p>
+  </div>
+</main></section>
+
+<section id="s-ref-bpsd" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>BPSD</h2>
+  </div>
+  <div class="gov-block">
+    <h3>What it is</h3>
+    <p>Behavioural and psychological symptoms of dementia: agitation, aggression, restlessness, walking about, shouting or repetitive questioning, disinhibition, apathy, low mood, anxiety, hallucinations, delusions and disturbed sleep.</p>
+    <p>It is common, and it usually has a reason. Behaviour in dementia is most often an unmet need being expressed by someone who can no longer say what is wrong.</p>
+  </div>
+  <div class="gov-block">
+    <div class="sub">The distinction that matters</div>
+    <h3>A sudden change is not BPSD until delirium is excluded</h3>
+    <p>BPSD develops over weeks and months, with day-to-day variation on a background the people around the patient recognise.</p>
+    <p>Delirium comes on over hours to days, with impaired attention and altered alertness, and it fluctuates through the day.</p>
+    <p>If the people who know this patient say this is new, or worse than usual, or different in kind, treat it as delirium and look for a cause. Attributing an acute change to dementia is the error that leaves a treatable illness untreated.</p>
+  </div>
+  <div class="gov-block">
+    <div class="sub">Before you decide to convey</div>
+    <h3>Behaviour on its own is not a reason to convey</h3>
+    <p>Agitation, aggression or resistance create pressure to convey, often from people who are themselves exhausted and frightened. That pressure is real, and it is not a clinical indication.</p>
+    <p>An emergency department is close to the worst environment for a person with dementia: unfamiliar, bright, noisy, with nothing to orient them and a long wait on a trolley. Conveyance commonly makes behaviour worse rather than better, and can bring on a delirium in someone who did not arrive with one.</p>
+    <p>What follows an admission matters too. Deconditioning, hospital-acquired delirium and, where a placement is lost, a patient who does not come home. There is usually little an emergency department can do for behaviour in dementia that cannot be done better where the patient already is.</p>
+    <p><b>What does justify conveyance</b> is an acute cause you cannot treat or exclude at scene, an injury, or a patient who genuinely cannot be kept safe. Each of those is a decision about the cause, not about the behaviour.</p>
+  </div>
+  <div class="gov-block">
+    <h3>Look for the cause</h3>
+    <p>PINCH ME applies directly. Pain, infection, constipation, dehydration, a medication change and an unfamiliar environment are the usual drivers, and most are reversible.</p>
+    <p>Add the ones specific to behaviour: needing the toilet, too hot or too cold, hunger or thirst, overstimulation, too many people, and missing glasses or hearing aids.</p>
+  </div>
+  <div class="gov-block">
+    <h3>At scene</h3>
+    <ul>
+      <li>Reduce what is going on. Fewer people, less noise, lower lighting if it helps.</li>
+      <li><b>One person talks.</b> Approach from the front, at eye level, and say who you are each time.</li>
+      <li>Short sentences, one idea at a time, and leave long gaps for an answer.</li>
+      <li>Use familiar people, familiar objects and familiar routines where you can.</li>
+      <li>Do not argue with a delusion or correct a false belief. Acknowledge the feeling and move on.</li>
+      <li>Restraint and sedation are last resorts, governed by your service&rsquo;s own guidance, not by this tool.</li>
+    </ul>
+  </div>
+  <div class="gov-block">
+    <h3>References</h3>
+    <ul class="ref-list">
+      <li>Kales, H.C., Gitlin, L.N. and Lyketsos, C.G. (2015) 'Assessment and management of behavioral and psychological symptoms of dementia', <i>BMJ</i>, 350, h369. doi: 10.1136/bmj.h369. Available at: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4707529/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC4707529</a> (Accessed: 2 January 2027).</li>
+      <li>National Institute for Health and Care Excellence (2018) <i>Dementia: assessment, management and support for people living with dementia and their carers</i>. NICE guideline NG97. Available at: <a href="https://www.nice.org.uk/guidance/ng97" target="_blank" rel="noopener">nice.org.uk/guidance/ng97</a> (Accessed: 2 January 2027).</li>
+      <li>National Institute for Health and Care Excellence (2023) <i>Delirium: prevention, diagnosis and management</i>. NICE clinical guideline CG103. Available at: <a href="https://www.nice.org.uk/guidance/cg103" target="_blank" rel="noopener">nice.org.uk/guidance/cg103</a> (Accessed: 2 January 2027).</li>
+      <li><i>Mental Capacity Act 2005</i>, c. 9. Available at: <a href="https://www.legislation.gov.uk/ukpga/2005/9/contents" target="_blank" rel="noopener">legislation.gov.uk/ukpga/2005/9/contents</a> (Accessed: 2 January 2027).</li>
+      <li>Joint Royal Colleges Ambulance Liaison Committee and Association of Ambulance Chief Executives (2025) <i>JRCALC clinical practice guidelines</i>. Bridgwater: Class Professional Publishing. Agitated patients; Acute behavioural disturbance; Mental health presentations.</li>
+    </ul>
+    <p class="ref-foot">Non-pharmacological approaches come first in NG97. Sedation and restraint are governed by your service's own guidance, not by this tool.</p>
+  </div>
+</main></section>
+
+<section id="s-ref-dementia-support" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>Dementia support</h2>
+  </div>
+  <div id="supDementia"></div>
+  <div class="gov-block">
+    <h3>Adult social care</h3>
+    <p>Your local council. Search &lsquo;adult social care&rsquo; plus the council&rsquo;s name, or go to <a href="https://www.gov.uk/apply-needs-assessment-social-services" target="_blank" rel="noopener">gov.uk/apply-needs-assessment-social-services</a>.</p>
+    <p><b>The family contact them, not you.</b> The ambulance service cannot make this referral. Ask them to request a care needs assessment for the person with dementia, and a carer&rsquo;s assessment for whoever looks after them. Both are free and both are a legal right.</p>
+    <p>Out of hours in a crisis, the council&rsquo;s emergency duty team is reachable through the main council number.</p>
+  </div>
+  <p class="ref-note">These are the same numbers the outcome screen copies into the advice block, so you can read them out without running an assessment. Checked 2 January 2027.</p>
+</main></section>
+
+<section id="s-ref-carer-support" hidden><main>
+  <div class="screen-head">
+    <div class="eyebrow">Quick reference</div>
+    <h2>Carer support</h2>
+  </div>
+  <div id="supCarers"></div>
+  <div class="gov-block">
+    <h3>Why this matters at scene</h3>
+    <p>Carer breakdown is visible to a crew long before it reaches anyone else. A family member who has stopped sleeping, given up work, or started saying they cannot go on is telling you something that will not appear in any record unless somebody writes it down.</p>
+    <p>A carer&rsquo;s assessment is a legal right, separate from the patient&rsquo;s own assessment, and the carer requests it themselves. Telling them it exists is often the most useful thing a crew does on the job.</p>
+  </div>
+  <p class="ref-note">These are the same numbers the outcome screen copies into the advice block, so you can read them out without running an assessment. Checked 2 January 2027.</p>
+</main></section>
+
 <section id="s-about" hidden><main>
   <div class="screen-head">
     <div class="eyebrow red">About &amp; governance</div>
@@ -697,8 +1029,8 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.3";
-  var VERSION_DATE = "1 Jan 2027";
+  var VERSION = "1.4";
+  var VERSION_DATE = "2 Jan 2027";
   var COG_CAUTION = "If nobody who knows the patient could confirm whether their confusion is a recent change, treat that score with caution.";
   var REVIEW_DUE = "1 Jul 2027";
   var AUTHOR = "Nathan Weedon, Paramedic";
@@ -802,7 +1134,8 @@
 
   var OTHER = [
     { id: "falls", name: "Falls", hint: "A fall today, recurrent falls, or a patient now frightened of falling. A fall with injury is a conveyance question, not a referral." },
-    { id: "social", name: "Social or family concern", hint: "A carer or family unable to cope, challenging behaviour, a patient declining at home, or support that has broken down. Immediate risk is a safeguarding referral, not this." }
+    { id: "social", name: "Social or family concern", hint: "A carer or family unable to cope, challenging behaviour, a patient declining at home, or support that has broken down. Immediate risk is a safeguarding referral, not this." },
+    { id: "bpsd", name: "BPSD", hint: "Behavioural and psychological symptoms of dementia: agitation, aggression, walking about, shouting, disinhibition, low mood or hallucinations. A sudden change is delirium until excluded, not BPSD \u2014 see Quick reference." }
   ];
 
   var PATHWAY = [
@@ -890,32 +1223,51 @@
     CAVEAT
   ].join("\n");
 
+  /* One list, two renderings: the copyable contacts block on the outcome screen and the
+     Quick reference pages both build from this, so a number cannot be right in one and
+     stale in the other. Verified 2 Jan 2027 against each organisation's own page. */
+  var SUPPORT = [
+    { group: "dementia", org: "Alzheimer's Society", service: "Dementia Support Line",
+      tel: "0333 150 3456", charge: "",
+      hours: "Mon to Wed 9am-8pm, Thu and Fri 9am-5pm, Sat and Sun 10am-4pm",
+      site: "alzheimers.org.uk", url: "https://www.alzheimers.org.uk/get-support/dementia-support-line",
+      about: "Dementia advisers for anything from a new diagnosis to day-to-day problems. Good first call for a family who have just been told and do not know what happens next." },
+    { group: "dementia", org: "Dementia UK", service: "Admiral Nurse Dementia Helpline",
+      tel: "0800 888 6678", charge: " (free)",
+      hours: "Mon to Fri 9am-9pm, Sat and Sun 9am-5pm, bank holidays 9am-5pm",
+      site: "dementiauk.org", url: "https://www.dementiauk.org/get-support/admiral-nurse-dementia-helpline/",
+      email: "helpline@dementiauk.org",
+      about: "Specialist dementia nurses. The right call for a complex situation, a carer at breaking point, or behaviour nobody can explain. Clinical advice rather than signposting." },
+    { group: "carers", org: "Carers UK", service: "Helpline",
+      tel: "0808 808 7777", charge: "",
+      hours: "Mon to Fri 9am-6pm, including bank holidays",
+      site: "carersuk.org", url: "https://www.carersuk.org/help-and-advice/",
+      about: "Carers' rights, carer's assessments, benefits and respite. The place to send someone who has become a carer without ever agreeing to it." },
+    { group: "carers", org: "Age UK", service: "Advice Line",
+      tel: "0800 678 1602", charge: " (free)",
+      hours: "Every day 8am-7pm, 365 days a year",
+      site: "ageuk.org.uk", url: "https://www.ageuk.org.uk/services/information-advice/",
+      about: "Benefits, care funding, housing and local services. The longest hours of the four, and open on days when the others are not." }
+  ];
+
+  function supportLines(group) {
+    var L = [];
+    SUPPORT.forEach(function (x) {
+      if (group && x.group !== group) return;
+      L.push(x.org + " \u2014 " + x.service);
+      L.push(x.tel + x.charge);
+      L.push(x.hours);
+      if (x.about) L.push(x.about);
+      L.push(x.site);
+      L.push("");
+    });
+    return L;
+  }
+
   var CONTACTS = [
     "SUPPORT FOR PEOPLE WITH DEMENTIA AND THEIR CARERS",
-    "",
-    "Alzheimer's Society — Dementia Support Line",
-    "0333 150 3456",
-    "Mon to Wed 9am-8pm, Thu and Fri 9am-5pm, Sat and Sun 10am-4pm",
-    "alzheimers.org.uk/helpline",
-    "",
-    "Dementia UK — Admiral Nurse Dementia Helpline",
-    "0800 888 6678 (free)",
-    "Mon to Fri 9am-9pm, Sat and Sun 9am-5pm",
-    "Specialist dementia nurses. Good for complex situations and for carers at breaking point.",
-    "dementiauk.org",
-    "",
-    "Age UK — Advice Line",
-    "0800 678 1602 (free)",
-    "Every day 8am-7pm",
-    "Benefits, care funding, housing and local services.",
-    "ageuk.org.uk",
-    "",
-    "Carers UK — Helpline",
-    "0808 808 7777",
-    "Mon to Fri 9am-6pm",
-    "Carers' rights, carer's assessments, benefits and respite.",
-    "carersuk.org",
-    "",
+    ""
+  ].concat(supportLines(null)).concat([
     "Adult social care — your local council",
     "Search 'adult social care' plus your council's name, or go to gov.uk/apply-needs-assessment-social-services",
     "You contact them yourselves — the ambulance service cannot do this for you. Ask for a care needs assessment for the person with dementia, and a carer's assessment for whoever looks after them. Both are free and both are a legal right.",
@@ -923,7 +1275,7 @@
     "In a crisis out of hours, the council's emergency duty team can be reached through the main council number.",
     "",
     CAVEAT
-  ].join("\n");
+  ]).join("\n");
 
   var state = { id: Date.now(), feedback: null, feedbackReason: null, red: {}, obs: false, fourat: {}, painad: {}, pinch: {}, pinchTouched: {}, other: {}, ctx: {} };
 
@@ -1043,7 +1395,7 @@
       out.cls = "high";
       out.tag = "Disposition";
       out.title = "Convey or escalate — not a community referral";
-      out.body = "Time-critical features recorded at scene: " + red.map(function (r) { return r.name.toLowerCase(); }).join("; ") +
+      out.body = "Time-critical features recorded at scene: " + red.map(function (r) { return r.name; }).join("; ") +
         ". No community route is appropriate while these are present. The rest of this record still goes with the patient." +
         (careHome ? " This patient lives in a care home, but a time-critical feature excludes the ICC route: convey." : "");
       out.routes.push({ p: "Convey", pill: "ed", a: "Convey, follow local policy", t: "Treat and transport, with a pre-alert if indicated. Escalate to a senior clinician if a non-conveyance decision is still being considered." });
@@ -1131,6 +1483,17 @@
         ? { src: "falls", purpose: "OT, physiotherapy and carer support", p: "UCR / Social", a: "Refer for OT, physiotherapy and carer support", t: "UCR can bring in occupational therapy and physiotherapy for a falls assessment, equipment and mobility." }
         : { src: "falls", purpose: "OT, physiotherapy and carer support", p: urgentName, a: "Request OT, physiotherapy and carer support", t: "UCR is not reachable, so route through " + urgentText + " for a falls assessment, equipment and mobility." });
       out.routes.push({ src: "falls", short: "Welfare referral with consent", p: "Welfare", a: "Consider a welfare referral", t: "With the patient's consent, through your local single point of access or social care. Without consent, consider whether a safeguarding referral is the right route instead." });
+    }
+
+    if (state.other.bpsd) {
+      out.routes.push({ src: "bpsd", cond: "If known to mental health or memory services", short: "Mental health SPA referral",
+        p: "Mental health SPA", a: "Refer through the mental health single point of access",
+        t: "The single point of access takes the referral to the community mental health or older people's team already involved with this patient. Say what has changed, over what period, and what has already been tried." });
+      out.routes.push({ src: "bpsd", purpose: "behaviour that is new or has escalated", p: routineName, a: "Send a GP notification",
+        t: "Through your ePCR " + routineWhen + ". The GP holds the medication list and the dementia history, and is the route into a memory service where the patient is not already known to one." });
+      out.routes.push({ src: "bpsd", short: (eol ? "Palliative care team or own GP" : "111*5 referral") + " if behaviour is unmanageable",
+        p: urgentName, a: "Discuss with a clinician if behaviour is unmanageable",
+        t: "Where the behaviour cannot be managed safely at home tonight, talk it through with " + urgentText + " rather than leaving it to a referral that lands tomorrow. Look for a cause first: pain, infection, constipation, retention and a recent medication change drive most of this." });
     }
 
     /* --- severe pain overrides a community route --- */
@@ -1287,15 +1650,22 @@
     var t4d = total(state.fourat, FOURAT);
     var tpd = total(state.painad, PAINAD);
     var redd = redFlags();
+    /* Lowercasing for mid-sentence use must not flatten the acronyms clinicians read. */
+    var KEEP_CAPS = { gp: "GP", bpsd: "BPSD", icc: "ICC", ucr: "UCR", painad: "PAINAD",
+      "4at": "4AT", dn: "DN", news2: "NEWS2", gcs: "GCS", fast: "FAST", spa: "SPA", ot: "OT" };
+    function lc(t) {
+      return String(t).toLowerCase().replace(/\b(gp|bpsd|icc|ucr|painad|4at|dn|news2|gcs|fast|spa|ot)\b/g,
+        function (m) { return KEEP_CAPS[m]; });
+    }
     function actionFor(src) {
       var all = out.routes.concat(out.alt || []);
       for (var i = 0; i < all.length; i++) {
-        if (all[i].src === src) return all[i].p + " — " + all[i].a.toLowerCase();
+        if (all[i].src === src) return all[i].p + " — " + lc(all[i].a);
       }
       return null;
     }
     if (redd.length) {
-      out.drivers.push({ f: "Time-critical features", d: redd.map(function (r) { return r.name.toLowerCase(); }).join("; "), a: "Convey or escalate" });
+      out.drivers.push({ f: "Time-critical features", d: redd.map(function (r) { return r.name; }).join("; "), a: "Convey or escalate" });
     }
     out.drivers.push({
       f: "Cognition",
@@ -1313,6 +1683,12 @@
       if (c.id === "pain" && tpd > 0) return;
       out.drivers.push({ f: c.name, d: c.name + " suspected or not excluded at scene", a: actionFor(c.id) || "see actions below" });
     });
+    if (state.other.bpsd) {
+      /* named in full here: the driver line is the one-line answer for BPSD, and the
+         SPA route alone does not say what happens when the patient is not known */
+      out.drivers.push({ f: "BPSD", d: "Behavioural or psychological symptoms of dementia identified at scene",
+        a: "Mental health SPA \u2014 refer through the mental health single point of access if known or via 111*5/ICC" });
+    }
     if (state.other.falls) {
       out.drivers.push({ f: "Falls", d: "Fall, recurrent falls or fear of falling identified at scene", a: actionFor("falls") || "falls referral" });
     }
@@ -1342,6 +1718,7 @@
         : n === "Advice" ? "Clinical support call"
         : n === "Worsening advice" ? "Worsening advice"
         : n === "Rescore" ? "Rescore PAINAD after analgesia"
+        : n === "Mental health SPA" ? "Mental health SPA referral"
         : n === "Palliative or own GP" ? "Palliative care team or own GP" : n) + via;
     }
 
@@ -1385,7 +1762,7 @@
       if (x.f === "Time-critical features") return false;
       if (x.f === "Cognition" && t4d === 0) return false;
       return true;
-    }).map(function (x) { return x.f.toLowerCase(); });
+    }).map(function (x) { return lc(x.f); });
     /* Cognition writes the body on its way past, so when the 4AT is clear and something
        else drove the plan, rewrite it to lead with that driver instead. */
     if (out.noCognitive && why.length) {
@@ -1525,9 +1902,61 @@
 
   var aboutOpen = false, finishOpen = false;
 
+  /* Quick reference lives outside the assessment: a hub and one page per tool,
+     reachable from home. It scores nothing and records nothing. */
+  var REF_IDS = ["4at", "painad", "pinchme", "capacity", "bpsd", "dementia-support", "carer-support"];
+  var REF_NAME = { "4at": "4AT", painad: "PAINAD", pinchme: "PINCH ME", capacity: "Mental capacity", bpsd: "BPSD",
+    "dementia-support": "Dementia support", "carer-support": "Carer support" };
+  var refOpen = null;
+
+  function renderSupport() {
+    ["dementia", "carers"].forEach(function (g) {
+      var host = el(g === "dementia" ? "supDementia" : "supCarers");
+      if (!host) return;
+      host.innerHTML = SUPPORT.filter(function (x) { return x.group === g; }).map(function (x) {
+        return '<div class="gov-block">' +
+          '<div class="sub">' + esc(x.org) + '</div>' +
+          '<h3>' + esc(x.service) + '</h3>' +
+          '<p class="sup-tel">' + esc(x.tel) + esc(x.charge) + '</p>' +
+          '<p class="sup-hours">' + esc(x.hours) + '</p>' +
+          '<p>' + esc(x.about) + '</p>' +
+          (x.email ? '<p class="sup-hours">' + esc(x.email) + '</p>' : '') +
+          '<p><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.site) + '</a></p>' +
+          '</div>';
+      }).join("");
+    });
+  }
+
+  function hideRef() {
+    el("s-ref").hidden = true;
+    REF_IDS.forEach(function (r) { el("s-ref-" + r).hidden = true; });
+  }
+
+  function openRef(which) {
+    refreshLogCount();
+    STEPS.forEach(function (x) { el("s-" + x).hidden = true; });
+    el("s-about").hidden = true;
+    el("s-finish").hidden = true;
+    hideRef();
+    el(which === "hub" ? "s-ref" : "s-ref-" + which).hidden = false;
+    el("bar").hidden = true;
+    el("actionsIn").hidden = false;
+    el("nextBtn").hidden = true;
+    el("doneBtn").hidden = true;
+    el("resetBtn").hidden = true;
+    var back = el("backBtn");
+    back.hidden = false;
+    back.textContent = which === "hub" ? "Back: Home" : "Back: Quick reference";
+    back.style.flex = "1";
+    refOpen = which;
+    window.scrollTo(0, 0);
+  }
+
   function show(i) {
     aboutOpen = false;
     finishOpen = false;
+    refOpen = null;
+    hideRef();
     step = i;
     STEPS.forEach(function (s) { el("s-" + s).hidden = (STEPS[step] !== s); });
     el("s-about").hidden = true;
@@ -1605,14 +2034,14 @@
         '<div class="advice-box"><div class="advice-text" id="contactsText"></div>' +
         '<button class="btn" id="copyContacts" type="button">Copy support contacts</button></div>';
     }
+    if (d.closing) {
+      h += '<div class="closing-box"><div class="closing-title">' + esc(d.closing.title) + '</div>' +
+        '<div class="closing-text">' + esc(d.closing.text) + '</div></div>';
+    }
     if (d.cls !== "high") {
       h += '<div class="sub">Worsening advice to leave with them</div>' +
         '<div class="advice-box"><div class="advice-text" id="adviceText"></div>' +
         '<button class="btn" id="copyAdvice" type="button">Copy advice sheet</button></div>';
-    }
-    if (d.closing) {
-      h += '<div class="closing-box"><div class="closing-title">' + esc(d.closing.title) + '</div>' +
-        '<div class="closing-text">' + esc(d.closing.text) + '</div></div>';
     }
 
     el("dispoBox").innerHTML = h;
@@ -1789,7 +2218,8 @@
     var map = {
       "111 *5": "111*5", "GP notify": "GP",
       "UCR": "UCR", "UCR / Social": "UCR", "District nurse": "DN",
-      "Convey": "CONVEY", "Advice": "ADVICE", "Rescore": "RESCORE", "Palliative or own GP": "PALLIATIVE/GP", "ICC": "ICC", "ICC unavailable": "ICC N/A"
+      "Convey": "CONVEY", "Advice": "ADVICE", "Rescore": "RESCORE", "Palliative or own GP": "PALLIATIVE/GP", "ICC": "ICC", "ICC unavailable": "ICC N/A",
+      "Mental health SPA": "MH SPA"
     };
     return (map[p] || p.toUpperCase()) + via;
   }
@@ -1850,6 +2280,12 @@
       L.push("CONTEXT//");
       L.push(ctxBits.join(" · "));
     }
+
+    L.push("");
+    L.push("OTHER NEEDS//");
+    OTHER.forEach(function (c) {
+      L.push(c.name + " = " + (state.other[c.id] ? "Identified (add assessment detail)" : "Nothing identified"));
+    });
 
     L.push("");
     L.push("PLAN//");
@@ -1944,6 +2380,8 @@
   el("aboutBtn").addEventListener("click", function () {
     refreshLogCount();
     STEPS.forEach(function (x) { el("s-" + x).hidden = true; });
+    hideRef();
+    refOpen = null;
     el("s-about").hidden = false;
     el("bar").hidden = true;
     el("actionsIn").hidden = false;
@@ -1955,15 +2393,25 @@
     aboutOpen = true;
     window.scrollTo(0, 0);
   });
+  renderSupport();
+  el("refBtn").addEventListener("click", function () { openRef("hub"); });
+  Array.prototype.forEach.call(document.querySelectorAll("#s-ref .ref-tile"), function (t) {
+    t.addEventListener("click", function () { openRef(t.getAttribute("data-ref")); });
+  });
+
   el("nextBtn").addEventListener("click", function () { if (step < STEPS.length - 1) show(step + 1); });
   el("backBtn").addEventListener("click", function () {
     if (finishOpen) { finishOpen = false; show(STEPS.length - 1); return; }
     if (aboutOpen) { aboutOpen = false; show(0); return; }
+    if (refOpen && refOpen !== "hub") { openRef("hub"); return; }
+    if (refOpen === "hub") { show(0); return; }
     if (step > 0) show(step - 1);
   });
 
   el("resetBtn").addEventListener("click", function () {
     STEPS.forEach(function (x) { el("s-" + x).hidden = true; });
+    hideRef();
+    refOpen = null;
     el("s-about").hidden = true;
     el("s-finish").hidden = false;
     el("bar").hidden = true;
